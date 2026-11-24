@@ -1,7 +1,7 @@
 <div>
     <div class="result">
         {{#if (or label result)}}
-            <strong>{{label}}:</strong> <span class="value">{{result}}</span>
+            <strong>{{label}}:</strong> <span class="value">{{#if result}}{{result}}{{else}}???{{/if}}</span>
         {{/if}}
     </div>
         <div class="xp">

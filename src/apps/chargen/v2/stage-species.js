@@ -57,6 +57,20 @@ export class SpeciesStage extends BaseCharacterCreationStage
         return context;
     }
 
+    async _onRender(options)
+    {
+        await super._onRender(options);
+        if (await this.activeSpecies)
+        {
+            let app = foundry.applications.instances.get("character-creation");
+            let width = Math.min(1300, window.innerWidth - 50);
+            if (app && app.position.width < width)
+            {
+                app.setPosition({width, left: Math.max(0, (window.innerWidth - width) / 2)});
+            }
+        }
+    }
+
     async _preparePartContext(partId, context, options) {
         await super._preparePartContext(partId, context, options);
         if (partId == "result")
@@ -172,6 +186,13 @@ export class SpeciesStage extends BaseCharacterCreationStage
     {
 
         let uuid = target.closest("[data-uuid]").dataset.uuid;
+
+        // A subspecies only applies to the species it belongs to
+        if (uuid != (await this.activeSpecies)?.uuid)
+        {
+            delete this.data.subspecies;
+        }
+
         // If chosen a species you rolled, don't consider it chosen
         if (uuid == this.data.rolled)
         {
@@ -197,7 +218,15 @@ export class SpeciesStage extends BaseCharacterCreationStage
     {
 
         let uuid = target.closest("[data-uuid]").dataset.uuid;
-        this.data.subspecies = uuid;
+        // Clicking the selected subspecies again returns to the base species
+        if (this.data.subspecies == uuid)
+        {
+            delete this.data.subspecies;
+        }
+        else
+        {
+            this.data.subspecies = uuid;
+        }
         this.render({force: true});
     }
 }

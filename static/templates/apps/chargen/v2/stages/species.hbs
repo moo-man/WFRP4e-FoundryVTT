@@ -5,9 +5,11 @@
         <div class="species-list">
             {{#each table.results}}
                 <div data-action="chooseSpecies" class="chargen-option result {{#if (eq this.documentUuid ../activeSpecies.uuid)}}selected{{/if}}" data-uuid="{{this.documentUuid}}">
+                    {{#if this.img}}
                     <div class="icon">
                         <img src="{{this.img}}">
                     </div>
+                    {{/if}}
                     <div class="details">
                         <p><strong>{{this.name}}</strong></p>
                     {{#if (eq (lookup this.range "0") (lookup this.range "1")) }}
@@ -46,7 +48,7 @@
             <div class="species-list">
                 {{#each subspeciesAvailable}}
                     <div class="result {{#if (eq this.uuid ../chosenSubspecies.uuid)}}active{{/if}}" data-uuid="{{this.uuid}}">
-                        <a data-action="chooseSubspecies" data-subspecies="true">{{this.name}}</a>
+                        <a data-action="chooseSubspecies" data-subspecies="true" {{#if (eq this.uuid ../chosenSubspecies.uuid)}}data-tooltip="Click again to use the base species"{{/if}}>{{this.name}}</a>
                     </div>
                 {{/each}}
             </div>
@@ -58,44 +60,49 @@
     <div class="statistics">
         <h3>{{speciesItem.name}}</h3>
         {{#if speciesItem}}
-            <div class="tables">
-
-                <table>
+            <div class="stat-columns">
+                <table class="characteristics">
                     {{#each speciesItem.system.characteristics}}
                         <tr>
                             <td>{{configLookup "characteristics" @key}}</td>
-                            <td>{{this.base}} + {{this.dice}}d10</td>
+                            <td>{{this.base}} + {{this.formula}}</td>
                         </tr>
                     {{/each}}
-
                 </table>
-                <div class="species-img">
-                    <img src="{{speciesItem.img}}">
+
+                <div class="stat-side">
+                    <div class="meta-row">
+                        <table class="meta">
+                            <tr>
+                                <td>Movement</td>
+                                <td>{{speciesItem.system.movement}}</td>
+                            </tr>
+                            <tr>
+                                <td>Fate</td>
+                                <td>{{speciesItem.system.fate}}</td>
+                            </tr>
+                            <tr>
+                                <td>Resilience</td>
+                                <td>{{speciesItem.system.resilience}}</td>
+                            </tr>
+                            <tr>
+                                <td>Extra</td>
+                                <td>{{speciesItem.system.extra}}</td>
+                            </tr>
+                        </table>
+                        {{#if speciesItem.img}}
+                        <div class="species-img">
+                            <img src="{{speciesItem.img}}">
+                        </div>
+                        {{/if}}
+                    </div>
+                    <div class="skills">
+                        <p><strong>Skills: </strong> {{speciesSkills}}</p>
+                    </div>
+                    <div class="talents">
+                        <p><strong>Talents</strong>: {{speciesTalents}}{{#if speciesItem.system.talents.random}}, {{speciesItem.system.talents.random}} Random Talents{{/if}}</p>
+                    </div>
                 </div>
-
-                <table>
-                    <td>Movement</td>
-                    <td>{{speciesItem.system.movement}}</td>
-                    </tr>
-                    <tr>
-                        <td>Fate</td>
-                        <td>{{speciesItem.system.fate}}</td>
-                    </tr>
-                    <tr>
-                        <td>Resilience</td>
-                        <td>{{speciesItem.system.resilience}}</td>
-                    </tr>
-                    <tr>
-                        <td>Extra</td>
-                        <td>{{speciesItem.system.extra}}</td>
-                    </tr>
-                </table>
-            </div>
-            <div class="skills">
-                <p><strong>Skills: </strong> {{speciesSkills}}</p>
-            </div>
-            <div class="talents">
-                <p><strong>Talents</strong>: {{speciesTalents}} {{#if speciesItem.system.talents.random}}, {{speciesItem.system.talents.random}} Random Talents{{/if}}</p>
             </div>
         {{/if}}
 
