@@ -78,6 +78,50 @@ export class CareerStage extends BaseCharacterCreationStage
       return context;
     }
 
+    async _onFirstRender(context, options)
+    {
+        await super._onFirstRender(context, options);
+        this.element.addEventListener("dblclick", ev => 
+        {
+            let target = ev.target.closest("[data-action=chooseCareer], [data-action=selectCareer]");
+            if (target)
+            {
+                this._openCareerSheet(target);
+            }
+        });
+    }
+
+    async _openCareerSheet(target)
+    {
+        let career;
+        if (target.dataset.action == "chooseCareer")
+        {
+            let result = (await this.data.table).results.get(target.dataset.id);
+            career = (await this.findT1Careers(result?.name))[0];
+        }
+        else 
+        {
+            career = {_id : target.dataset.id};
+        }
+        let document = career && await warhammer.utility.findItemId(career._id);
+        if (!document)
+        {
+            return;
+        }
+
+        // Like the old chargen (which showed the enriched description), open the journal page the career links to
+        let pageUuid = document.system.description?.value?.match(/@UUID\[([^\]]*JournalEntryPage[^\]]*)\]/)?.[1];
+        let page = pageUuid && await fromUuid(pageUuid);
+        if (page)
+        {
+            await page.parent.sheet.render({force: true, pageId: page.id});
+        }
+        else
+        {
+            document.sheet.render(true);
+        }
+    }
+
     async _onRender(options)
     {
         await super._onRender(options)
@@ -208,12 +252,17 @@ export class CareerStage extends BaseCharacterCreationStage
     static async _onChooseCareer(ev, target)
     {
         let id = target.dataset.id;
+        // Second click of a double-click: don't re-render, the dblclick listener opens the sheet
+        if (ev.detail > 1 && this.data.manuallyChosen == id)
+        {
+            return;
+        }
         // let career = await fromUuid(uuid);
         this.data.manuallyChosen = id;
         let result = (await this.data.table).results.get(id);
         let t1Career = (await this.findT1Careers(result.name))[0];
 
-        this.data.selected = t1Career._id;
+        this.data.selected = t1Career?._id;
 
         // // If chosen a species you rolled, don't consider it chosen
         // if (uuid == this.data.rolled)
@@ -224,9 +273,9 @@ export class CareerStage extends BaseCharacterCreationStage
         // }
 
 
-        if (!career)
+        if (!t1Career)
         {
-            throw new Error(game.i18n.localize("CHARGEN.ERROR."))
+            throw this.error("CareerItem", {career: result.name});
         }
         else 
         {
@@ -236,6 +285,10 @@ export class CareerStage extends BaseCharacterCreationStage
 
     static async _onSelectCareer(ev, target)
     {
+        if (ev.detail > 1 && this.data.selected == target.dataset.id)
+        {
+            return;
+        }
         this.data.selected = target.dataset.id;
         this.data.manuallyChosen = null;
         this.render({force: true});
