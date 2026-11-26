@@ -3,49 +3,52 @@
         
         <div class="char-table">
             {{#each data.characteristics}}
-            <div class="char-name" data-tooltip="{{configLookup "characteristics" @key}}" data-tooltip-direction="UP">{{configLookup "characteristicsAbbrev" @key}}</div>
-            {{/each}}
-            {{#each data.characteristics}}
+            <div class="char-name">{{configLookup "characteristics" @key}}</div>
             <div class="char-formula">{{this.formula}} + {{this.base}}</div>
-            {{/each}}
-            {{#each data.characteristics}}
-                {{#if ../data.swapping}}
-                    <div class="char-value" data-key="{{@key}}">
-                        <div class="char-drag" data-key="{{@key}}">
-                        {{this.roll}}
-                        </div>
+            {{#if ../data.swapping}}
+                <div class="char-value" data-key="{{@key}}">
+                    <div class="char-drag" data-key="{{@key}}">
+                    {{this.roll}}
                     </div>
-                {{else if ../data.allocating}}
-                    <div class="char-value {{#if this.invalid}}invalid{{/if}}" data-key="{{@key}}">
-                        <input data-allocate="{{@key}}" type="number" value="{{this.allocated}}">
-                    </div>
-                {{/if}}
-            {{/each}}
-            {{#each data.characteristics}}
-            <div class="char-result">{{this.total}}</div>
+                </div>
+            {{else if ../data.allocating}}
+                <div class="char-value {{#if this.invalid}}invalid{{/if}}" data-key="{{@key}}">
+                    <input data-allocate="{{@key}}" type="number" value="{{this.allocated}}">
+                </div>
+            {{else}}
+                <div class="char-value empty"></div>
+            {{/if}}
+            {{#with (lookup ../advanceTiers @key)}}
+            <div class="char-result {{#if ../this.total}}advance tier{{this.tier}}{{/if}}"><span>{{../this.total}}</span></div>
+            <div class="char-tier" data-tooltip="Career Level {{this.tier}}">{{this.icon}}</div>
+            {{else}}
+            <div class="char-result"><span>{{this.total}}</span></div>
+            <div class="char-tier"></div>
+            {{/with}}
             {{/each}}
         </div>
 
-        {{#if data.allocating}}
-        <div {{#if data.overallocated}}class="overallocated"{{/if}}>{{data.allocated}}/100 Points Allocated</div>
-        {{/if}}
-
-        {{#if data.rolled}}
-                <p class="centered">{{localize "WH.CharacterCreation.Attributes.NotHappy"}}</p>
+        {{#unless data.rolled}}
+        <div class="char-options">
+            <button type="button" data-action="rollCharacteristics">Roll Characteristics</button>
+        </div>
+        {{/unless}}
+    </div>
+    {{#if data.rolled}}
+    <div class="char-controls">
+        <p>{{localize "WH.CharacterCreation.Attributes.NotHappy"}}</p>
         <div class="char-options">
             <button type="button" data-action="swapCharacteristics">Rearrange</button>
             <button type="button" data-action="rollCharacteristics">Reroll</button>
             <button type="button" data-action="allocateCharacteristics">Allocate</button>
         </div>
-                <p class="centered">{{localize "WH.CharacterCreation.Attributes.Instructions"}}</p>
-
-        {{else}}
-        <div class="char-options">
-            <button type="button" data-action="rollCharacteristics">Roll Characteristics</button>
-        </div>
+        <p>{{localize "WH.CharacterCreation.Attributes.Instructions"}}</p>
+        {{#if data.allocating}}
+        <p {{#if data.overallocated}}class="overallocated"{{/if}}>{{data.allocated}}/100 Points Allocated</p>
         {{/if}}
     </div>
-    <hr>
+    {{/if}}
+    <div class="allocation">
     <div class="meta">
         <h4 class="centered">Allocate Extra Points ({{data.meta.available}} left)</h4>
 
@@ -72,6 +75,7 @@
             </div>
             {{/each}}
         </div>
+    </div>
     </div>
 
 </div>
