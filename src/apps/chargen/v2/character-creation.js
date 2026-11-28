@@ -12,8 +12,14 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
         {
             tag: "form",
             classes : ["wfrp4e"],
+            window : {
+                frame: true,
+                positioned: true,
+                resizable: true
+            },
             position : {
-
+                width: 800,
+                height: 750
             },
         };
     
@@ -38,6 +44,7 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
     _prepareStagesContext(context)
     {
         context.stages = this.stages;
+        context.stageContext = this.stageContext;
         return context;
     }
 
@@ -71,7 +78,8 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
     async _prepareContext(options)
     {
         let context = await super._prepareContext(options);
-        context.buttons = [{ type: "submit", label: "Submit Stage" }];
+        let label = (!this._activeStage && this.nextStage) ? "Next Stage" : "Submit Stage";
+        context.buttons = [{ type: "submit", label }];
 
         return context;
     }
@@ -105,6 +113,7 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
     }
 }
 
+    // TODO: Development only - remove before release (auto-opens character creation on world load)
     Hooks.on("ready", () => {
         new WFRP4eCharacterCreation().render({force: true});
     });

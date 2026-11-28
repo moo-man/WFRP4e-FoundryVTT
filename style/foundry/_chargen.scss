@@ -2,14 +2,57 @@
     color: black;
     font-family: var(--primary-font);
     box-shadow: 0 0 30px  inset black;
-    font-size: var(--font-size-18);
+    font-size: var(--font-size-14);
     display: flex;
     flex-direction: column;
 
-    padding: 0px 2rem;
+    &.wfrp4e {
+        // Framed popup window instead of the library's full-screen overlay
+        min-width: 700px;
+        min-height: 500px;
+
+        .window-content {
+            display: flex;
+            flex-direction: column;
+            padding: 0.5rem 1.5rem 1rem;
+            overflow: hidden;
+        }
+
+        // Window header already has a close button
+        .stages .controls .close {
+            display: none;
+        }
+    }
 
     .inactive {
         opacity: 0.5;
+    }
+
+    .chargen-details table {
+        border: none;
+        background: none;
+        border-collapse: collapse;
+        tr {
+            border: none;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+            background: none;
+            &:first-of-type,
+            &:last-of-type {
+                border-bottom: none;
+            }
+        }
+        td, th {
+            border: none;
+            padding: 0.25rem;
+        }
+        td + td,
+        td + th,
+        th + th {
+            border-left: 1px solid rgba(0, 0, 0, 0.35);
+        }
+        tr:first-of-type {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+        }
     }
     .stages {
         flex: 0 0 4rem;
@@ -21,6 +64,11 @@
 
     .form-footer {
         flex: 0 0 4rem;
+        display: flex;
+        align-items: center;
+        button {
+            flex: 1;
+        }
     }
 
     .character-creation-stage {
@@ -52,7 +100,7 @@
 
         [data-application-part=result] {
             display: flex;
-            font-size: 2rem;
+            font-size: var(--font-size-20);
             width: 25%;
             justify-content: space-between;
 
@@ -64,122 +112,154 @@
             justify-content: space-between;
             display: flex;
             align-items: center;
-            gap: 1rem;
-            padding: 0px 1rem;
-            border-radius: 10px;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
             img {
-                height: 4rem;
-                width: 4rem;
+                height: 2rem;
+                width: 2rem;
+                border: none;
             }
             .details {
                 text-align: center;
             }
             &.selected {
-                box-shadow: 0 0 10px black inset;
-                background: red;
+                background: rgba(0, 0, 0, 0.08);
+                box-shadow: 0 0 6px rgba(0, 0, 0, 0.35) inset;
             }
             &:hover {
-                box-shadow: 0 0 10px black inset;
+                box-shadow: 0 0 6px rgba(0, 0, 0, 0.25) inset;
                 cursor: pointer;
             }
-        }   
+        }
         
         &#species {
+
+            justify-content: flex-start;
 
             [data-application-part=species]
             {
                 display: flex;
+                gap: 2rem;
                 width: 100%;
-                height: 100%;
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                padding-top: 1rem;
                 > * {
-                    h3 {
-                        text-align: center;
-                    }
-                    display: flex; 
+                    display: flex;
                     flex-direction: column;
-                    flex: 1;
+                    h3 {
+                        margin: 0 0 0.5rem;
+                    }
                 }
 
-                .species-roll
-                {
+                .species-roll,
+                .subspecies {
+                    flex: 0 0 auto;
                     gap: 1rem;
-                    h3 {
-                        margin: 0px;
-                    }
                 }
 
                 .species-list {
-                    flex: 1;
                     display: flex;
                     gap: 0.5rem;
                     flex-direction: column;
-                    padding: 0px 30% 0px 35%;
+                    gap: 0.25rem;
                     .details {
-                        text-align: right;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: baseline;
+                        gap: 1.5rem;
+                        flex: 1;
+                        p {
+                            margin: 0;
+                            white-space: nowrap;
+                        }
                     }
-
+                    .chargen-option {
+                        justify-content: flex-start;
+                    }
                 }
 
                 .species-result {
                     display: flex;
                     flex-direction: column;
-                    align-items: center;
                     gap: 0.5rem;
-                    flex: 1;
                 }
 
                 .subspecies {
-                    text-align: center;
-
-                    .species-list
-                    {
-                        padding: 0 0;
+                    .result {
+                        padding: 0.25rem 0.5rem;
+                        border-radius: 6px;
+                        &.active {
+                            background: rgba(0, 0, 0, 0.08);
+                            box-shadow: 0 0 6px rgba(0, 0, 0, 0.35) inset;
+                        }
                     }
                 }
+            }
+
+            > [data-application-part=result] {
+                flex: 0 0 auto;
+                width: auto;
+                gap: 2rem;
+                padding: 0.5rem 0;
             }
 
             .statistics {
                 font-size: var(--font-size-14);
                 display: flex;
                 flex-direction: column;
-                height: 100%;
-                .tables {
-                    height: 50%;
+                flex: 1 1 0;
+                min-width: 0;
+                gap: 1rem;
+                .stat-columns {
                     display: flex;
-                    justify-content: space-around;
-                    align-items: center;
+                    gap: 2rem;
+                    align-items: flex-start;
+                }
+
+                .stat-side {
+                    flex: 1;
+                    min-width: 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1rem;
+                }
+
+                .meta-row {
+                    display: flex;
+                    gap: 1.5rem;
+                    align-items: flex-start;
                 }
 
                 .skills,
                 .talents {
-                    display: flex;
-                    justify-content: center;
-                    font-size: var(--font-size-18);
-                    width: 100%;
                     p {
-                        width: 50%;
+                        margin: 0;
                     }
                 }
                 .species-img {
-                    height: 50%;
+                    flex: 0 1 8rem;
                     img {
-
-                        height: 100%;
+                        max-height: 8rem;
                         object-fit: contain;
+                        border: none;
                     }
                 }
                 table {
                     margin: 0px;
                     background: none;
                     border: none;
-                    width: 30%;
+                    width: auto;
                     td {
-                        height: 1.5rem;
-                        padding: 0px;
+                        height: auto;
+                        padding: 0.15rem 0.5rem;
+                        white-space: nowrap;
                     }
                     tr {
                         border-bottom: 1px solid black;
-                        height: 2.5rem;
+                        height: auto;
                     }
                     tr:last-of-type {
                         border-bottom: none;
@@ -199,45 +279,66 @@
             [data-application-part=career]
             {
                 width: 100%;
-                height: 100%;
+                flex: 1 1 0;
+                min-height: 0;
                 display: flex;
+                gap: 2rem;
+                padding-top: 1rem;
                 > * {
                     flex: 1;
+                    min-height: 0;
                 }
                 .table-content {
-                    padding: 0.5rem 1rem;
+                    padding: 0 0.5rem 0 0;
                     display: flex;
                     flex-direction: column;
                     overflow: auto;
                     flex: 1;
-                    width: 50%;
-                    gap: 0.5rem;
+                    gap: 0.25rem;
 
                     .chargen-option {
-                        margin: 0px 10%;
+                        margin: 0;
+                        justify-content: flex-start;
                         .details {
-                            text-align: right;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: baseline;
+                            gap: 1.5rem;
+                            flex: 1;
+                            p {
+                                margin: 0;
+                                white-space: nowrap;
+                            }
                         }
                     }
                 }
 
 
                 .career-table {
-                    padding-top: 2rem;
+                    flex: 0 0 auto;
                     display: flex;
                     flex-direction: column;
-                    align-items: center;
                 }
 
                 .careers-rolled {
                     text-align: center;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 0.5rem;
+                    overflow-y: auto;
+                    h3 {
+                        margin: 0;
+                    }
                     .career-list {
                         display: flex;
                         flex-direction: column;
-                        gap: 0.5rem;    
+                        gap: 0.25rem;
+                        width: 100%;
+                        max-width: 20rem;
                     }
-                        .chargen-option {
-                            margin: 0px 30%;
+                    .chargen-option {
+                        margin: 0;
                     }
                 }
 
@@ -249,15 +350,25 @@
 
         &#attributes {
 
-            div[data-application-part]
+            justify-content: flex-start;
+
+            div[data-application-part=attributes]
             {
                 width: 100%;
-                display:flex;
-                flex-direction: column;
-                align-items: center;
-                > * {
-                    width: 100%;
-                }
+                flex: 1 1 0;
+                min-height: 0;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 2rem;
+                padding-top: 1rem;
+            }
+            > [data-application-part=result] {
+                flex: 0 0 auto;
+                width: auto;
+                gap: 2rem;
+                padding: 0.5rem 0;
             }
             .overallocated {
                 color: red;
@@ -265,58 +376,95 @@
 
             input {
                 background: none;
-                border: none;
                 outline: none;
                 color: black;
                 text-align: center;
                 border: 1px dotted black;
-                border-radius: 0px;
-                margin: 1rem;
-                height: 2rem;
-                width: 2rem;
+                margin: 0;
+                height: 1.75rem;
+                width: 2.5rem;
                 padding: 0px;
                 border-radius: 5px;
             }
 
             .characteristics {
-                display:flex;
+                flex: 0 0 auto;
+                display: flex;
                 flex-direction: column;
                 align-items: center;
+                gap: 0.5rem;
             }
 
-            .char-table {
-                display: grid;
-                grid-template-columns: repeat(10, 1fr);
-                grid-template-rows: repeat(2, 1fr);
+            .char-controls {
+                flex: 0 1 14rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.75rem;
                 text-align: center;
-                border: 1px solid black;
-                width: 50%;
-
-                > div {
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-
-                    height: 4rem;
-                    &:not(:nth-of-type(10n)){
-                        border-right: 1px solid black;
+                p {
+                    margin: 0;
+                }
+                .char-options {
+                    flex-direction: column;
+                    width: 100%;
+                    button {
+                        width: 100%;
                     }
                 }
             }
 
-            .char-name {
-                border-bottom: 1px solid black;
+            .char-table {
+                display: grid;
+                grid-template-columns: auto auto minmax(3rem, auto) minmax(2.5rem, auto) 1.5rem;
+                align-items: stretch;
+
+                > div {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0.15rem 0.5rem;
+                    min-height: 2rem;
+                    border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+                    white-space: nowrap;
+                }
+                > div:nth-last-child(-n+5) {
+                    border-bottom: none;
+                }
+            }
+
+            .char-table > .char-name {
+                justify-content: flex-end;
+                border-right: 1px solid black;
+            }
+
+            .char-table > .char-tier {
+                padding: 0;
+                font-size: var(--font-size-16);
+            }
+
+            .char-result {
                 font-weight: bold;
+                span {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-width: 2.5rem;
+                    height: 1.75rem;
+                    border-radius: 5px;
+                }
+                &.advance span {
+                    box-shadow: 0 0 3px rgba(0, 0, 0, 0.5) inset;
+                }
+                &.tier1 span { background: rgba(0, 0, 0, 0.08); }
+                // Same as the coinage colours (brass pennies, silver shillings, gold crowns)
+                &.tier2 span { background: #c2742f; }
+                &.tier3 span { background: #C0C0C0; }
+                &.tier4 span { background: #FFD700; }
+                &.tier5 span { background: #00aeef; }
             }
 
-            .char-formula {
-                border-bottom: 1px solid black;
-            }
-            
             .char-value {
-                border-bottom: 1px solid black;
-
-
                 &.invalid
                 {
                     input {
@@ -330,15 +478,15 @@
                     justify-content: center;
                     align-items: center;
                     border: 1px dotted black;
-                    height: 2rem;
-                    width: 2rem;
+                    height: 1.75rem;
+                    width: 2.5rem;
                     border-radius: 5px;
                     padding: 0px;
                     line-height: 1rem;
                     cursor: grab;
                     box-shadow: 0 0 3px black inset;
                 }
-                
+
                 &[draggable=true]
                 {
                     &:hover {
@@ -348,26 +496,42 @@
                 }
             }
 
+            .allocation {
+                flex: 1;
+                min-width: 12rem;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+                h4 {
+                    margin: 0 0 0.5rem;
+                    text-align: center;
+                }
+            }
+
             .advance-inputs,
             .meta-inputs {
                 display: flex;
                 justify-content: center;
-                gap: 10rem;
+                flex-wrap: wrap;
+                gap: 1rem;
                 > * {
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    width: 8rem;
+                    gap: 0.25rem;
+                    min-width: 5.5rem;
                 }
                 input {
-                    width: 4rem;
+                    width: 3.5rem;
                     background: rgba(0, 0, 0, 0.05);
                 }
             }
 
             .char-options {
                 display: flex;
-                gap: 1rem;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                justify-content: center;
             }
         }
 

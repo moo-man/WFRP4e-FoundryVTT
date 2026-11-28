@@ -4,6 +4,6 @@
     <a data-tooltip="WH.CharacterCreation.Controls.CloseTooltip" class="close" data-action="close"><i class="fa-solid fa-xmark"></i></a>
     </div>
     {{#each stages}}
-    <button type="button" data-action="startStage" data-stage="{{@key}}">{{this.title}}</button>
+    <button type="button" data-action="startStage" data-stage="{{@key}}" class="{{#if (lookup (lookup ../stageContext @key) "completed")}}completed{{/if}}">{{#if (lookup (lookup ../stageContext @key) "completed")}}<i class="fa-solid fa-check"></i> {{/if}}{{this.title}}</button>
     {{/each}}
 </div>
