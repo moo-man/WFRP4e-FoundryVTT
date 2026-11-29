@@ -77,7 +77,7 @@ export class OpposedTestMessage extends WarhammerMessageModel
   
       // system.applyDamage is the 5e version
       let damageFunction = 
-      !!game.wfrp5e 
+      game.wfrp5e.tests
       ? opposedTest.defenderTest.actor.system.applyDamage.bind(opposedTest.defenderTest.actor.system) 
       : opposedTest.defenderTest.actor.applyDamage.bind(opposedTest.defenderTest.actor);
 

@@ -160,7 +160,7 @@ export class WeaponModel extends PropertiesMixin(EquippableItemModel) {
           }
         }
         //@/HOUSE
-        else if (game.wfrp5e) // TODO: temporary? Remove in favor of a Size item script?
+        else if (game.wfrp5e.tests)
         {
           if (this.damage.value.includes("SB"))
           {
@@ -345,7 +345,7 @@ export class WeaponModel extends PropertiesMixin(EquippableItemModel) {
         if (this.parent.isOwned && !this.skillToUse && this.parent.actor.type != "vehicle") {
 
             // 5e specifies only melee loses qualities
-            if (!game.wfrp5e || this.isMelee)
+            if (!game.wfrp5e.tests || this.isMelee)
             {
                 properties.unusedQualities = properties.qualities
                 properties.qualities = {}
@@ -418,32 +418,32 @@ export class WeaponModel extends PropertiesMixin(EquippableItemModel) {
         let rangeBands = {}
 
         rangeBands.pb = {
-            range: game.wfrp5e ? [0, 4] : [0, Math.ceil(range / 10)],
-            modifier: game.wfrp5e ? game.wfrp4e.config.rangeModifiers.pb : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.pb],
+            range: game.wfrp5e.tests ? [0, 4] : [0, Math.ceil(range / 10)],
+            modifier: game.wfrp5e.tests ? game.wfrp4e.config.rangeModifiers.pb : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.pb],
             difficulty: game.wfrp4e.config.pb,
             label: game.i18n.localize("Point Blank"),
         }
         rangeBands.short = {
-            range: game.wfrp5e ? [5, Math.ceil(range / 2)] : [Math.ceil(range / 10) + 1, Math.ceil(range / 2)],
-            modifier: game.wfrp5e ? game.wfrp4e.config.rangeModifiers.short : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.short],
+            range: game.wfrp5e.tests ? [5, Math.ceil(range / 2)] : [Math.ceil(range / 10) + 1, Math.ceil(range / 2)],
+            modifier: game.wfrp5e.tests ? game.wfrp4e.config.rangeModifiers.short : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.short],
             difficulty: game.wfrp4e.config.rangeModifiers.short,
             label: game.i18n.localize("Short Range"),
         }
         rangeBands.normal = {
             range: [Math.ceil(range / 2) + 1, range],
-            modifier: game.wfrp5e ? game.wfrp4e.config.rangeModifiers.normal : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.normal],
+            modifier: game.wfrp5e.tests ? game.wfrp4e.config.rangeModifiers.normal : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.normal],
             difficulty: game.wfrp4e.config.rangeModifiers.normal,
             label: game.i18n.localize("Normal"),
         }
         rangeBands.long = {
             range: [range + 1, range * 2],
-            modifier: game.wfrp5e ? game.wfrp4e.config.rangeModifiers.long : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.long],
+            modifier: game.wfrp5e.tests ? game.wfrp4e.config.rangeModifiers.long : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.long],
             difficulty: game.wfrp4e.config.rangeModifiers.long,
             label: game.i18n.localize("Long Range"),
         }
         rangeBands.extreme = {
             range: [range * 2 + 1, range * 3],
-            modifier: game.wfrp5e ? game.wfrp4e.config.rangeModifiers.extreme : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.extreme],
+            modifier: game.wfrp5e.tests ? game.wfrp4e.config.rangeModifiers.extreme : game.wfrp4e.config.difficultyModifiers[game.wfrp4e.config.rangeModifiers.extreme],
             difficulty: game.wfrp4e.config.extreme,
             label: game.i18n.localize("Extreme"),
         }

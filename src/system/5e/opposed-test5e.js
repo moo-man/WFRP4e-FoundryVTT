@@ -249,7 +249,7 @@ export default class OpposedTest5e {
 
   async swap(label)
   {
-      let testClass = game.wfrp5e ? game.wfrp4e.rolls5e.TestWFRP5e : game.wfrp4e.rolls.TestWFRP;
+      let testClass = game.wfrp5e.tests ? game.wfrp4e.rolls5e.TestWFRP5e : game.wfrp4e.rolls.TestWFRP;
       let temp = foundry.utils.duplicate(this.defenderTest.data);
       this.defenderTest = testClass.recreate(this.attackerTest.data);
       this.attackerTest = testClass.recreate(temp)
