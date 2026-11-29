@@ -177,6 +177,11 @@ export class SpellModel extends OvercastItemModel {
       return true;
     }
 
+    get primaryLore()
+    {
+      return this.lore.value[0];
+    }
+
     get ingredient() {
         if (this.currentIng.value)
           return this.parent.actor?.items.get(this.currentIng.value)
@@ -271,7 +276,15 @@ export class SpellModel extends OvercastItemModel {
         
       }).includes(wind);
     }
-
+    
+    hasLore(lore)
+    {
+      if (!(lore instanceof Array))
+      {
+        lore = [lore];
+      }
+      return this.lore.value.some(l => lore.includes(l));
+    }
 
     getSkillToUse(actor) 
     {
@@ -294,7 +307,7 @@ export class SpellModel extends OvercastItemModel {
     {
       if (this.lore.value.length > 1)
       {
-        return super.getOtherEffects().concat(this.lore.effects?.[this.lore.chosen || this.lore.value[0]] || [])
+        return super.getOtherEffects().concat(this.lore.effects?.[this.lore.chosen || this.primaryLore] || [])
       }
       else 
       {

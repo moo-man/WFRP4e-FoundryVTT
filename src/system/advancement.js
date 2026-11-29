@@ -236,32 +236,38 @@ export default class Advancement
     }
 
 
-    if (["slaanesh", "tzeentch", "nurgle"].includes(spell.lore.value))
+    if (["slaanesh", "tzeentch", "nurgle"].includes(spell.system.primaryLore))
       return 0
 
-    if (spell.lore.value == "petty" || spell.lore.value == game.i18n.localize("WFRP4E.MagicLores.petty"))
+    if (spell.system.primaryLore == "petty" || spell.system.primaryLore == game.i18n.localize("WFRP4E.MagicLores.petty"))
       bonus = actor.characteristics.wp.bonus
     else 
       bonus = actor.characteristics.int.bonus
 
-    if (spell.lore.value != "petty" && spell.lore.value != game.i18n.localize("WFRP4E.MagicLores.petty"))
+    if (spell.system.primaryLore != "petty" && spell.system.primaryLore != game.i18n.localize("WFRP4E.MagicLores.petty"))
     {
-      currentlyKnown = actor.itemTags["spell"].filter(i => i.lore.value == spell.lore.value && i.memorized.value).length;
+      currentlyKnown = actor.itemTags["spell"].filter(i => i.system.primaryLore == spell.system.primaryLore && i.memorized.value).length;
     }
-    else if (spell.lore.value == "petty" || spell.lore.value == game.i18n.localize("WFRP4E.MagicLores.petty"))
+    else if (spell.system.primaryLore == "petty" || spell.system.primaryLore == game.i18n.localize("WFRP4E.MagicLores.petty"))
     {
-      currentlyKnown = actor.itemTags["spell"].filter(i => i.lore.value == spell.lore.value).length;
-      if (currentlyKnown < bonus)
-        return 0 // First WPB petty spells are free
+      currentlyKnown = actor.itemTags["spell"].filter(i => i.system.primaryLore == spell.system.primaryLore).length;
+      if (currentlyKnown < (game.wfrp5e.advancementCosts ? 3 : bonus)) // 5e - first 3 petty spells are free, 4e - first WPB petty spells are free
+        return 0;
     }
 
     let costKey = currentlyKnown
-    if (spell.lore.value != "petty" && spell.lore.value != game.i18n.localize("WFRP4E.MagicLores.petty"))
+    if (spell.system.primaryLore != "petty" && spell.system.primaryLore != game.i18n.localize("WFRP4E.MagicLores.petty"))
       costKey-- // Not sure if this is right, but arcane and petty seem to scale different per th example given
 
     cost = Math.ceil(Math.max(1, costKey) / bonus) * 100
 
-    if (spell.lore.value == "petty" || spell.lore.value == game.i18n.localize("WFRP4E.MagicLores.petty")) cost *= 0.5 // Petty costs 50 each instead of 100
+    if (game.wfrp5e.advancementCosts)
+    {
+      // 5e doesn't care about IntB
+      cost = Math.min(500, Math.ceil(currentlyKnown / 5) * 100);
+    }
+
+    if (spell.system.primaryLore == "petty" || spell.system.primaryLore == game.i18n.localize("WFRP4E.MagicLores.petty")) cost *= 0.5 // Petty costs 50 each instead of 100
 
     return cost
   }

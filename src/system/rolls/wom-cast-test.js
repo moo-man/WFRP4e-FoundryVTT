@@ -15,7 +15,7 @@ export default class WomCastTest extends CastTest {
     this.result.overcasts = Math.max(0, slOver) + (this.result.totalPower ? parseInt(Math.floor(this.result.roll / 10)) : 0);    
     this.result.overcast.total = this.result.overcasts;
     this.result.overcast.available = this.result.overcasts;
-    let overCastTable = game.wfrp4e.config.overCastTable(this.spell.lore.value);
+    let overCastTable = game.wfrp4e.config.overCastTable(this.spell.system.lore.chosen || this.spell.system.primaryLore);
 
     // Since SL is spent by overcasts, need to keep track of original
     this.result.overcast.originalSL = Number(this.result.SL) 
@@ -44,7 +44,7 @@ export default class WomCastTest extends CastTest {
   async calculateDamage() {
     let damageBreakdown = this.result.breakdown.damage;
     this.result.additionalDamage = this.preData.additionalDamage || 0
-    let overCastTable = game.wfrp4e.config.overCastTable(this.spell.lore.value);
+    let overCastTable = game.wfrp4e.config.overCastTable(this.spell.system.lore.chosen || this.spell.system.primaryLore);
     // Calculate Damage if the this.item has it specified and succeeded in casting
     try {
       if (this.item.Damage && this.result.castOutcome == "success") {
