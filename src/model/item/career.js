@@ -491,7 +491,7 @@ export class CareerModel extends BaseItemModel
             <p><strong>Skills</strong>: ${skillText}</p>
             ${tier.system.level.value == 1 ? `<p><strong>Income</strong>: ${income}</p>` : ""}
             <p><strong>Talents</strong>: ${talentText}</p>
-            <p><strong>Trappings</strong>: ${tier.system.trappings.join(", ")}</p>
+            <p><strong>Trappings</strong>: ${tier.system.trappings.textDisplayWithLinks}</p>
             `
 
             tierHTML.push(html);
