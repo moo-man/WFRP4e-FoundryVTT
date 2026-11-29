@@ -16,6 +16,12 @@
             flex-direction: column;
             padding: 0.5rem 1.5rem 1rem;
             overflow: hidden;
+            gap: 0.25rem;
+        }
+
+        .stages,
+        .form-footer {
+            flex: 0 0 auto;
         }
 
         // Window header already has a close button
@@ -93,7 +99,7 @@
             flex: 1;
         }
         > [data-application-part=result] {
-            flex: 0 0 4rem;
+            flex: 0 0 1rem;
         }
         justify-content: center;
         align-items: center;
@@ -101,10 +107,12 @@
         [data-application-part=result] {
             display: flex;
             font-size: var(--font-size-20);
-            width: 25%;
-            justify-content: space-between;
+            width: auto;
+            gap: 2rem;
+            justify-content: center;
 
-            > * {
+            .result, .xp {
+                white-space: nowrap;
             }
         }
 
@@ -344,6 +352,20 @@
 
                 .career-details {
                     overflow: auto;
+
+                    .wfrp4e-embed.career table {
+                        width: 100%;
+                        table-layout: fixed;
+                        th, td {
+                            padding: 0;
+                        }
+                        th p, td p {
+                            margin: 0;
+                        }
+                        td {
+                            font-size: var(--font-size-16);
+                        }
+                    }
                 }
             }
         }
