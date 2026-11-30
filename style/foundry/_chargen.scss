@@ -562,9 +562,47 @@
             [data-application-part=skillsTalents]
             {
                 width: 100%;
+                flex: 1 1 0;
+                min-height: 0;
                 display: flex;
+                gap: 2rem;
                 > * {
                     flex: 1;
+                    min-height: 0;
+                    overflow-y: auto;
+                }
+            }
+
+            .talents {
+                padding-top: 1rem;
+                padding-right: 0.5rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+                h3 {
+                    margin: 0;
+                }
+                .species {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 0.5rem;
+                    > button {
+                        align-self: flex-start;
+                    }
+                }
+            }
+
+            .talent-choice {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                > .chargen-option {
+                    flex: 1;
+                }
+                .or {
+                    font-size: var(--font-size-12);
+                    font-weight: bold;
                 }
             }
 
