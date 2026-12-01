@@ -118,7 +118,8 @@ export class SpeciesStage extends BaseCharacterCreationStage
         await super.getStageResults(formData);
 
 
-        let species = (await (await this.activeSpecies).system.compileSpecies()).toObject();
+        // speciesItem is the chosen subspecies (if any), otherwise the species
+        let species = (await (await this.speciesItem).system.compileSpecies()).toObject();
         return {
             items: [species],
             "system.details.experience.total" : this._computeXP(),
