@@ -557,6 +557,111 @@
             }
         }
 
+        &#trappings {
+
+            [data-application-part=trappings]
+            {
+                width: 100%;
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                gap: 2rem;
+                padding-top: 1rem;
+                > * {
+                    flex: 1;
+                    min-height: 0;
+                    overflow-y: auto;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.5rem;
+                    padding-right: 0.5rem;
+                }
+            }
+
+            h3 {
+                margin: 0.5rem 0 0;
+                i {
+                    font-size: var(--font-size-14);
+                }
+            }
+
+            > button, .trapping-lists > button, .income button {
+                align-self: flex-start;
+            }
+
+            .trapping-list,
+            .added-trappings {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+                gap: 0.25rem 0.5rem;
+                .chargen-option {
+                    justify-content: flex-start;
+                    .details {
+                        flex: 1;
+                        text-align: left;
+                    }
+                }
+            }
+
+            .added-trappings {
+                min-height: 4rem;
+                padding: 0.5rem;
+                border: 1px dashed rgba(0, 0, 0, 0.5);
+                border-radius: 5px;
+                align-content: start;
+                .hint {
+                    grid-column: 1 / -1;
+                    margin: 0;
+                    text-align: center;
+                    opacity: 0.7;
+                }
+                .remove {
+                    padding: 0 0.25rem;
+                }
+            }
+
+            .missing-trappings {
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .missing-trapping {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.25rem 0.5rem;
+                img {
+                    height: 2rem;
+                    width: 2rem;
+                    border: none;
+                }
+                .name {
+                    flex: 1;
+                    margin: 0;
+                }
+                label {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.25rem;
+                    white-space: nowrap;
+                }
+                &.removed .name {
+                    text-decoration: line-through;
+                    opacity: 0.6;
+                }
+            }
+
+            .income {
+                display: flex;
+                flex-direction: column;
+                .income-result {
+                    justify-content: flex-start;
+                    cursor: default;
+                }
+            }
+        }
+
         &#skills-talents {
 
             [data-application-part=skillsTalents]

@@ -1,14 +1,70 @@
 <div>
-    {{> choiceDisplay label="Trappings" path="trappings" display=system.trappings.textDisplay hideButtons=true}}
-    <button type="button" data-action="chooseTrappings">Choose Trappings</button>
+    <div class="trapping-lists">
+        <h3>{{localize "CHARGEN.Trappings.ClassTrappings"}} - {{data.career.system.class.value}}</h3>
+        <div class="trapping-list">
+            {{#each classTrappings}}
+            <div class="chargen-option" data-action="openTrapping" data-key="{{this.key}}" {{#if this.openable}}data-tooltip="Click to open"{{/if}}>
+                <div class="icon"><img src="{{this.img}}"></div>
+                <div class="details"><p><strong>{{this.name}}</strong></p></div>
+            </div>
+            {{/each}}
+        </div>
 
+        <h3>{{localize "CHARGEN.Trappings.CareerTrappings"}} - {{data.career.name}}</h3>
+        {{#if data.hasChoices}}
+        <p>{{data.career.system.trappings.textDisplay}}</p>
+        <button type="button" data-action="chooseTrappings">Choose Trappings</button>
+        {{/if}}
+        <div class="trapping-list">
+            {{#each careerTrappings}}
+            <div class="chargen-option" data-action="openTrapping" data-key="{{this.key}}" {{#if this.openable}}data-tooltip="Click to open"{{/if}}>
+                <div class="icon"><img src="{{this.img}}"></div>
+                <div class="details"><p><strong>{{this.name}}</strong></p></div>
+            </div>
+            {{/each}}
+        </div>
 
-    {{#each trappings}}
-    <li>{{this.name}}</li>
-    {{/each}}
+        {{#if missing.length}}
+        <h3>
+            {{localize "CHARGEN.Trappings.MissingTrappings"}}
+            <i data-tooltip-direction="UP" data-tooltip="{{localize 'CHARGEN.Trappings.MissingTrappingsDescription'}}" class="fa-regular fa-circle-question"></i>
+        </h3>
+        <div class="missing-trappings">
+            {{#each missing}}
+            <div class="missing-trapping {{#unless this.keep}}removed{{/unless}}">
+                <div class="icon"><img src="systems/wfrp4e/icons/blank.png"></div>
+                <p class="name"><em>{{this.name}}</em></p>
+                <label><input type="radio" name="missing-{{this.key}}" data-action="setMissing" data-key="{{this.key}}" data-choice="keep" {{checked this.keep}}> {{localize "CHARGEN.Trappings.Keep"}}</label>
+                <label><input type="radio" name="missing-{{this.key}}" data-action="setMissing" data-key="{{this.key}}" data-choice="remove" {{checked this.remove}}> {{localize "CHARGEN.Trappings.Remove"}}</label>
+            </div>
+            {{/each}}
+        </div>
+        {{/if}}
+    </div>
 
-    <button type="button" data-action="rollIncome">Roll Income</button>
-    {{#if income}}
-    {{income.item.system.quantity.value}} {{income.item.name}}
-    {{/if}}
+    <div class="trapping-side">
+        <h3>{{localize "CHARGEN.Trappings.AddedTrappings"}}</h3>
+        <div class="added-trappings">
+            {{#each added}}
+            <div class="chargen-option" data-action="openTrapping" data-index="{{this.index}}" {{#if this.openable}}data-tooltip="Click to open"{{/if}}>
+                <div class="icon"><img src="{{this.img}}"></div>
+                <div class="details"><p><strong>{{this.name}}</strong></p></div>
+                <a class="remove" data-action="removeTrapping" data-tooltip="Remove"><i class="fa-solid fa-xmark"></i></a>
+            </div>
+            {{/each}}
+            <p class="hint">{{localize "CHARGEN.Trappings.DragDrop"}}</p>
+        </div>
+
+        <h3>Income</h3>
+        <div class="income">
+            {{#if income.item}}
+            <div class="chargen-option income-result">
+                <div class="icon"><img src="{{income.item.img}}"></div>
+                <div class="details"><p><strong>{{income.item.system.quantity.value}} {{income.item.name}}</strong></p></div>
+            </div>
+            {{else}}
+            <button type="button" data-action="rollIncome">{{localize "CHARGEN.Trappings.RollIncome"}}</button>
+            {{/if}}
+        </div>
+    </div>
 </div>
