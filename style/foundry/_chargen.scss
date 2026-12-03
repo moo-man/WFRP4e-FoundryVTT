@@ -557,6 +557,92 @@
             }
         }
 
+        &#details {
+
+            [data-application-part=details]
+            {
+                width: 100%;
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                padding: 1rem 0;
+                overflow-y: auto;
+            }
+
+            .detail-row {
+                display: flex;
+                gap: 0.75rem;
+                > .detail-form {
+                    flex: 1;
+                    min-width: 0;
+                }
+                > .gender {
+                    flex: 0 1 14rem;
+                }
+            }
+
+            .detail-form {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+                padding: 0 0.5rem;
+                border: 1px solid rgba(0, 0, 0, 0.6);
+                border-radius: 8px;
+                background: rgba(53, 37, 22, 0.1);
+
+                label {
+                    white-space: nowrap;
+                    font-weight: bold;
+                }
+                input {
+                    flex: 1;
+                    min-width: 0;
+                    height: 2rem;
+                    border: none;
+                    background: none;
+                    color: black;
+                    &:focus {
+                        box-shadow: none;
+                        outline: none;
+                    }
+                }
+                a {
+                    flex: 0 0 auto;
+                    padding: 0 0.25rem;
+                }
+            }
+
+            .ambitions {
+                flex: 1 0 10rem;
+                > .detail-form {
+                    flex-direction: column;
+                    align-items: stretch;
+                    padding: 0.25rem 0.5rem 0.5rem;
+                }
+                label {
+                    padding: 0.25rem 0;
+                }
+                textarea {
+                    flex: 1;
+                    width: 100%;
+                    min-height: 6rem;
+                    resize: none;
+                    border: none;
+                    background: rgba(255, 255, 255, 0.15);
+                    border-radius: 4px;
+                    color: black;
+                    font-family: inherit;
+                    padding: 0.25rem;
+                    &:focus {
+                        box-shadow: none;
+                        outline: none;
+                    }
+                }
+            }
+        }
+
         &#trappings {
 
             [data-application-part=trappings]
