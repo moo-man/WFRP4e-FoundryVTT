@@ -58,7 +58,7 @@ export class TrappingsStage extends BaseCharacterCreationStage
             }
             else if (this.data.missingChoices[entry.key] != "remove")
             {
-                items.push({name: entry.name, img: "systems/wfrp4e/icons/blank.png", type: "trapping", system: {trappingType: {value: "misc"}}});
+                items.push({name: entry.name, img: "systems/wfrp4e/icons/blank.png", type: "trapping", system: {trappingType: {value: "misc"}, encumbrance: {value: 0}, quantity: {value: 1}}});
             }
         }
         items = items.concat(this.data.added.map(i => i.data));
@@ -143,6 +143,36 @@ export class TrappingsStage extends BaseCharacterCreationStage
         }
       }
       return entries;
+    }
+
+    serializeData()
+    {
+      let saved = super.serializeData();
+      if (this.data.hasChoices && Array.isArray(this.data.careerTrappings))
+      {
+        saved.chosenTrappings = this.data.careerTrappings.map(e => ({
+          key: e.key,
+          name: e.name,
+          uuid: e.document?.uuid || null,
+          data: (e.document && !e.document.uuid) ? (e.document.toObject?.() || e.document) : null
+        }));
+      }
+      return saved;
+    }
+
+    restoreData(saved)
+    {
+      super.restoreData(saved);
+      let chosen = this.data.chosenTrappings;
+      delete this.data.chosenTrappings;
+      if (chosen)
+      {
+        this.data.careerTrappings = Promise.all(chosen.map(async e => ({
+          key: e.key,
+          name: e.name,
+          document: e.uuid ? await fromUuid(e.uuid) : (e.data ? new Item.implementation(e.data) : null)
+        })));
+      }
     }
 
     static async _onChooseTrappings(ev, target)

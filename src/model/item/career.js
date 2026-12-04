@@ -146,7 +146,12 @@ export class CareerModel extends BaseItemModel
         type: "text",
         config: {
           keyPath: "system.trappings",
-          multiple: true
+          multiple: true,
+          // Trappings are a ChoiceModel (index data may still hold the legacy array of names)
+          valueGetter: (data) => {
+            let trappings = data.system.trappings;
+            return Array.isArray(trappings) ? trappings : (trappings?.options ?? []).map(o => o.name);
+          }
         }
       }],
       ["incomeSkill", {
@@ -218,15 +223,15 @@ export class CareerModel extends BaseItemModel
       this.requiredTrappingStatus = [];
       if (this.current.value)
       {
-        for(let trappingIndex of this.requiredTrappings)
+        // Required trappings (and manually owned ones) are stored by name since trappings became a ChoiceModel
+        for(let name of this.requiredTrappings)
         {
-          let name = this.trappings[trappingIndex];
           if (name)
           {
             this.requiredTrappingStatus.push({
               name, 
-              owned : this.trappingsOwned.includes(trappingIndex) || this.parent.actor.items.find(i => i.name.toLowerCase() == name.toLowerCase()),
-              index : trappingIndex
+              owned : this.trappingsOwned.includes(name) || this.parent.actor.items.find(i => i.name.toLowerCase() == name.toLowerCase()),
+              index : name
             })
           }
         }
@@ -318,7 +323,7 @@ export class CareerModel extends BaseItemModel
         data.properties.push(`<b>${game.i18n.localize("Characteristics")}</b>: ${Object.keys(this.characteristics).filter(i => this.characteristics[i]).map(i => i = " " + game.wfrp4e.config.characteristicsAbbrev[i])}`);
         data.properties.push(`<b>${game.i18n.localize("Skills")}</b>: ${this.skills.map(i => i = " " + i)}`);
         data.properties.push(`<b>${game.i18n.localize("Talents")}</b>: ${this.talents.map(i => i = " " + i)}`);
-        data.properties.push(`<b>${game.i18n.localize("Trappings")}</b>: ${this.trappings.map(i => i = " " + i)}`);
+        data.properties.push(`<b>${game.i18n.localize("Trappings")}</b>: ${this.trappings.textDisplay}`);
         data.properties.push(`<b>${game.i18n.localize("Income")}</b>: ${this.incomeSkill.map(i => ` <a class = 'career-income' data-career-id=${this.id}> ${this.skills[i]} <i class="fas fa-coins"></i></a>`)}`);
         // When expansion data is called, a listener is added for 'career-income'
         return data;
@@ -332,7 +337,7 @@ export class CareerModel extends BaseItemModel
         properties.push(`<b>${game.i18n.localize("Characteristics")}</b>: ${Object.keys(this.characteristics).filter(i => this.characteristics[i]).map(i => i = " " + game.wfrp4e.config.characteristicsAbbrev[i])}`);
         properties.push(`<b>${game.i18n.localize("Skills")}</b>: ${this.skills.map(i => i = " " + "<a class = 'skill-lookup'>" + i + "</a>")}`);
         properties.push(`<b>${game.i18n.localize("Talents")}</b>: ${this.talents.map(i => i = " " + "<a class = 'talent-lookup'>" + i + "</a>")}`);
-        properties.push(`<b>${game.i18n.localize("Trappings")}</b>: ${this.trappings.map(i => i = " " + i)}`);
+        properties.push(`<b>${game.i18n.localize("Trappings")}</b>: ${this.trappings.textDisplay}`);
         properties.push(`<b>${game.i18n.localize("Income")}</b>: ${this.incomeSkill.map(i => " " + this.skills[i])}`);
         return properties;
       }
