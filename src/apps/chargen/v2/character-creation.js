@@ -4,6 +4,7 @@ import { DetailsStage } from "./stage-details";
 import { SkillsTalentsStage } from "./stage-skills-talents";
 import { SpeciesStage } from "./stage-species";
 import { TrappingsStage } from "./stage-trappings";
+import WFRP_Utility from "../../../system/utility-wfrp4e";
 
 export class WFRP4eCharacterCreation extends StagedCharacterCreation
 {
@@ -105,18 +106,140 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
     }
 
 
+    /**
+     * Width used once a species is chosen (the species stage widens the window then)
+     */
+    static get wideWidth()
+    {
+        return Math.min(1300, window.innerWidth - 50);
+    }
+
+    restoreProgress(saved)
+    {
+        super.restoreProgress(saved);
+        // Resumed past species: open wide straight away (left unset so it is centred)
+        if (this.stageContext.species?.completed)
+        {
+            this.position.width = Math.max(this.position.width, this.constructor.wideWidth);
+        }
+    }
+
     getSystemData()
     {
         return {
             type : "character"
         }
     }
+
+    async createCharacter()
+    {
+        let data = foundry.utils.mergeObject(this.compileResults(), this.getSystemData());
+        let skillAdvances = data.skillAdvances || {};
+        delete data.skillAdvances;
+
+        let items = data.items.filter(i => i).map(i => i instanceof foundry.abstract.Document ? i.toObject() : foundry.utils.deepClone(i));
+        delete data.items;
+
+        // The chosen career is the current one
+        let career = items.find(i => i.type == "career");
+        if (career)
+        {
+            foundry.utils.setProperty(career, "system.current.value", true);
+        }
+
+        // Species and subspecies names for the character details
+        let species = this.stageResults.species?.items[0];
+        if (species)
+        {
+            let parentName = species.system?.subspeciesOf?.name;
+            foundry.utils.setProperty(data, "system.details.species.value", parentName || species.name);
+            if (parentName)
+            {
+                foundry.utils.setProperty(data, "system.details.species.subspecies", species.name);
+            }
+        }
+
+        // Fortune and Resolve start equal to Fate and Resilience
+        foundry.utils.setProperty(data, "system.status.fortune.value", foundry.utils.getProperty(data, "system.status.fate.value") || 0);
+        foundry.utils.setProperty(data, "system.status.resolve.value", foundry.utils.getProperty(data, "system.status.resilience.value") || 0);
+
+        // Every coin type, empty unless income gave some
+        let money = await WFRP_Utility.allMoneyItems();
+        money.forEach(m => m.system.quantity.value = 0);
+        items = items.concat(money.filter(m => !items.find(i => i.type == "money" && i.name == m.name)));
+
+        items = items.concat(await this._compileSkills(skillAdvances));
+
+        // Items are created separately so their creation scripts run
+        let actor;
+        if (game.user.isGM || game.user.can("ACTOR_CREATE"))
+        {
+            actor = await Actor.implementation.create(data, {skipItems : true});
+        }
+        else
+        {
+            data._id = foundry.utils.randomID();
+            await warhammer.apps.SocketHandlers.call("createActor", {id : game.user.id, data, options : {skipSpecialisationChoice : true, skipItems : true, keepId : true}}, "GM");
+            actor = game.actors.get(data._id);
+        }
+
+        if (!actor)
+        {
+            throw new Error("Could not create the Actor");
+        }
+        await actor.createEmbeddedDocuments("Item", items, {skipSpecialisationChoice : true});
+        return actor;
+    }
+
+    /**
+     * Basic skills plus every advanced skill, with the advances from the Skills & Talents stage (as the v1 flow)
+     */
+    async _compileSkills(skillAdvances)
+    {
+        let skills = await WFRP_Utility.allBasicSkills();
+        for (let [name, advances] of Object.entries(skillAdvances))
+        {
+            if (!Number.isNumeric(advances))
+            {
+                continue;
+            }
+            let skill = skills.find(s => s.name == name);
+            if (!skill)
+            {
+                try
+                {
+                    skill = (await WFRP_Utility.findSkill(name))?.toObject();
+                }
+                catch(e)
+                {
+                    console.warn(e);
+                }
+                if (!skill)
+                {
+                    ui.notifications.warn(`Skill ${name} not found`);
+                    continue;
+                }
+                skills.push(skill);
+            }
+            skill.system.advances.value += Number(advances);
+        }
+
+        return skills.filter(s =>
+        {
+            if (s.system.advances.value > 0)
+            {
+                return true;
+            }
+            // Basic, non-specialised skills (e.g. Cool), and basic grouped skills without a specialisation (e.g. Art)
+            if (s.system.advanced.value == "bsc" && s.system.grouped.value == "noSpec")
+            {
+                return true;
+            }
+            return s.system.advanced.value == "bsc" && s.system.grouped.value == "isSpec" && !s.name.includes("(");
+        });
+    }
 }
 
-    // TODO: Development only - remove before release (auto-opens character creation on world load)
-    Hooks.on("ready", () => {
-        new WFRP4eCharacterCreation().render({force: true});
-    });
 
 
 

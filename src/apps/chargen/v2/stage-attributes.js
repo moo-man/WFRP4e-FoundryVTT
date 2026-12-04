@@ -83,7 +83,7 @@ export class AttributesStage extends BaseCharacterCreationStage
               resilience: {}
             },
             details: {
-              experience: {current: this._computeXP()}
+              experience: {total: this._computeXP()}
             }
           },
         }

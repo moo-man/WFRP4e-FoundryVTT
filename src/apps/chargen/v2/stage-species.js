@@ -63,7 +63,7 @@ export class SpeciesStage extends BaseCharacterCreationStage
         if (await this.activeSpecies)
         {
             let app = foundry.applications.instances.get("character-creation");
-            let width = Math.min(1300, window.innerWidth - 50);
+            let width = app?.constructor.wideWidth ?? Math.min(1300, window.innerWidth - 50);
             if (app && app.position.width < width)
             {
                 app.setPosition({width, left: Math.max(0, (window.innerWidth - width) / 2)});
@@ -123,7 +123,7 @@ export class SpeciesStage extends BaseCharacterCreationStage
         return {
             items: [species],
             "system.details.experience.total" : this._computeXP(),
-            "system.details.move.value" : species.system.move,
+            "system.details.move.value" : species.system.movement,
             "system.status.fate.value" : species.system.fate,
             "system.status.resilience.value" : species.system.resilience
 
