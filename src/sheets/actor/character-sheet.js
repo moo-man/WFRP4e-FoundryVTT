@@ -260,7 +260,7 @@ export default class ActorSheetWFRP4eCharacter extends StandardWFRP4eActorSheet
       }
       else 
       {
-        skill = (await ItemDialog.create(skill, 1, {title : "Choose Skill"}))[0];
+        skill = (await ItemDialog.create(skills, 1, {title : "Choose Skill"}))[0];
       }
 
       if (!skill)
