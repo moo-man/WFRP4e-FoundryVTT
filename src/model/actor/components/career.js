@@ -191,7 +191,7 @@ export class CharacterCareerModel extends foundry.abstract.DataModel {
 
     handleTalentAdvancement(talent)
     {
-        if (this.talents.includes(talent.name) && game.wfrp5e.careerAdvancement)
+        if (this.talents.some(t => game.wfrp4e.utility.matchItemName(talent, t)) && game.wfrp5e.careerAdvancement)
         {
             this.parent.parent.update(this.addAdvancement({type: "talent", label: game.i18n.format("5e.Advancement.Talent", {talent: talent.name})}));
         }
@@ -209,7 +209,7 @@ export class CharacterCareerModel extends foundry.abstract.DataModel {
 
     async rollIncome()
     {  
-        let skills = this.earningSkills.map(i => this.parent.parent.itemTypes.skill.find(sk => sk.name == i)).filter(i => i);
+        let skills = this.earningSkills.map(i => this.parent.parent.itemTypes.skill.find(sk => game.wfrp4e.utility.matchItemName(sk, i))).filter(i => i);
         let skill;
         if (skills.length == 0)
         {

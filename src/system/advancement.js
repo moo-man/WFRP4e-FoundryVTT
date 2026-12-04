@@ -86,7 +86,7 @@ export default class Advancement
       {
         if (game.wfrp5e.careerAdvancement)
         {
-          if (actor.system.career.current?.availableSkills.includes(name))
+          if (actor.system.career.current?.availableSkills.some(i => game.wfrp4e.utility.matchItemName(item, i)))
           {
             career = true;
           }
@@ -94,7 +94,7 @@ export default class Advancement
         else 
         {
           let currentCareer = actor.currentCareer
-            if (currentCareer.system.skills.concat(currentCareer.system.addedSkills).find(i => i == item.name))
+            if (currentCareer.system.skills.concat(currentCareer.system.addedSkills).find(i => game.wfrp4e.utility.matchItemName(item, i)))
             {
               career = true;
             }
