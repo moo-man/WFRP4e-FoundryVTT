@@ -12,6 +12,15 @@ export default class EngagementTracker {
         return game.combat?.getFlag("wfrp4e", "engagements") || {};
     }
 
+    static keyOf(actor) {
+        return actor.token?.id ?? actor.getActiveTokens(true, true)[0]?.id ?? actor.id;
+    }
+
+    static resolve(key, combat = game.combat) {
+        let token = combat?.scene?.tokens.get(key) ?? canvas.scene?.tokens.get(key);
+        return token?.actor ?? game.actors.get(key);
+    }
+
     /**
      * Mark two actors as engaged with each other and apply the Engaged condition to both.
      */
@@ -20,13 +29,16 @@ export default class EngagementTracker {
 
         let engagements = foundry.utils.deepClone(this.engagements);
 
-        if (!engagements[attacker.id]) engagements[attacker.id] = [];
-        if (!engagements[defender.id]) engagements[defender.id] = [];
+        let attackerKey = this.keyOf(attacker);
+        let defenderKey = this.keyOf(defender);
 
-        if (!engagements[attacker.id].includes(defender.id))
-            engagements[attacker.id].push(defender.id);
-        if (!engagements[defender.id].includes(attacker.id))
-            engagements[defender.id].push(attacker.id);
+        if (!engagements[attackerKey]) engagements[attackerKey] = [];
+        if (!engagements[defenderKey]) engagements[defenderKey] = [];
+
+        if (!engagements[attackerKey].includes(defenderKey))
+            engagements[attackerKey].push(defenderKey);
+        if (!engagements[defenderKey].includes(attackerKey))
+            engagements[defenderKey].push(attackerKey);
 
         await game.combat.setFlag("wfrp4e", "engagements", engagements);
 
@@ -47,24 +59,25 @@ export default class EngagementTracker {
      */
     static async disengage(actor, {suppressConditionRemoval = false} = {}) {
         if (!this.setting || !game.combat?.active) return;
-        if (this._disengaging.has(actor.id)) return;
+        let key = this.keyOf(actor);
+        if (this._disengaging.has(key)) return;
 
-        this._disengaging.add(actor.id);
+        this._disengaging.add(key);
         try {
             let engagements = foundry.utils.deepClone(this.engagements);
-            let partners = engagements[actor.id] || [];
+            let partners = engagements[key] || [];
 
             // Compute filtered partner lists upfront — used for both flag update and cascade check.
             let filteredLists = {};
             for (let partnerId of partners) {
-                filteredLists[partnerId] = (engagements[partnerId] || []).filter(id => id != actor.id);
+                filteredLists[partnerId] = (engagements[partnerId] || []).filter(id => id != key);
             }
 
             // Update flags: explicitly delete actor's entry and overwrite partner arrays.
             // setFlag merges into the existing object — without the -=key prefix the deleted
             // actor entry would be preserved server-side, causing stale engagements.
             let flagUpdate = {};
-            flagUpdate[`flags.wfrp4e.engagements.-=${actor.id}`] = null;
+            flagUpdate[`flags.wfrp4e.engagements.-=${key}`] = null;
             for (let [partnerId, filtered] of Object.entries(filteredLists)) {
                 flagUpdate[`flags.wfrp4e.engagements.${partnerId}`] = filtered;
             }
@@ -76,19 +89,19 @@ export default class EngagementTracker {
 
             // Partners with no remaining engagements lose the condition
             for (let partnerId of partners) {
-                let partner = game.actors.get(partnerId);
+                let partner = this.resolve(partnerId);
                 if (!partner) continue;
                 if ((filteredLists[partnerId]?.length ?? 0) == 0 && partner.hasCondition("engaged")) {
-                    this._disengaging.add(partner.id);
+                    this._disengaging.add(partnerId);
                     try {
                         await partner.removeCondition("engaged");
                     } finally {
-                        this._disengaging.delete(partner.id);
+                        this._disengaging.delete(partnerId);
                     }
                 }
             }
         } finally {
-            this._disengaging.delete(actor.id);
+            this._disengaging.delete(key);
         }
     }
 
@@ -100,22 +113,22 @@ export default class EngagementTracker {
     }
 
     /**
-     * Called when combat ends — strip all tracked Engaged conditions and clear flags.
+     * Called when combat ends — strip all tracked Engaged conditions.
      * Receives the combat document from CombatHelpers.endCombat.
      */
     static async clearAll(combat) {
+        if (!game.user.isUniqueGM) return;
         if (!game.settings.get("wfrp4e", "autoEngaged")) return;
 
         EngagementTracker._clearing = true;
         try {
             let engagements = combat.getFlag("wfrp4e", "engagements") || {};
-            for (let actorId of Object.keys(engagements)) {
-                let actor = game.actors.get(actorId);
+            for (let key of Object.keys(engagements)) {
+                let actor = this.resolve(key, combat);
                 if (actor?.hasCondition("engaged")) {
                     await actor.removeCondition("engaged");
                 }
             }
-            await combat.unsetFlag("wfrp4e", "engagements");
         } finally {
             EngagementTracker._clearing = false;
         }
