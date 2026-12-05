@@ -1,3 +1,5 @@
+import WFRP_Utility from "../../../system/utility-wfrp4e";
+
 export class SkillsTalentsStage extends BaseCharacterCreationStage
 {
     static DEFAULT_OPTIONS = 
@@ -19,7 +21,8 @@ export class SkillsTalentsStage extends BaseCharacterCreationStage
               selectSpeciesTalent: this._onSelectSpeciesTalent,
               openRolledTalent: this._onOpenRolledTalent,
               rerollTalent: this._onRerollTalent,
-              openTalent: this._onOpenTalent
+              openTalent: this._onOpenTalent,
+              openSkill: this._onOpenSkill
             },
             dragDrop: [{ dragSelector: ".skill-drag", dropSelector: ".drop-container" }]
 
@@ -39,6 +42,8 @@ export class SkillsTalentsStage extends BaseCharacterCreationStage
           three: [],
           five: []
         }
+        // Species and career skills, so both lists can mark Advanced skills
+        this.data.advancedSkills = this._findAdvancedSkills([...new Set(this.data.species.system.skills.list.concat(this.data.career.system.skills))]);
 
         this.data.careerSkills = this.data.career.system.skills.reduce((obj, skill) => {
           obj[skill] = 0;
@@ -147,6 +152,7 @@ export class SkillsTalentsStage extends BaseCharacterCreationStage
         let context = await super._prepareContext(options);
         this._computeSkillAdvances()
         this.data.careerTalents = await this.data.careerTalents;
+        this.data.advancedSkills = await this.data.advancedSkills;
         if (this.data.talentLayout && !this.data.talentsResolved)
         {
             await this._resolveSpeciesTalents();
@@ -268,36 +274,41 @@ export class SkillsTalentsStage extends BaseCharacterCreationStage
     }
 
     /**
-     * Find the stored talent document for a name. Specialised career talents (e.g. Bless (Any)) are unsaved
-     * clones, so look up the exact name first, then the first talent with the same base name.
+     * Find the stored item (talent or skill) for a name. Specialised names (e.g. Bless (Any), Language (Bretonnian))
+     * may not exist as items, so look up the exact name first, then the first item with the same base name.
      */
-    async _findTalentDocument(name)
+    async _findItemByName(name, type = "talent")
     {
       if (!name)
       {
         return;
       }
       let utility = game.wfrp4e.utility;
-      let exact = await utility.findExactName(name, "talent");
+      let exact = await utility.findExactName(name, type);
       if (exact)
       {
         return exact;
       }
       let baseName = utility.extractBaseName(name);
-      let world = game.items.contents.find(i => i.type == "talent" && utility.extractBaseName(i.name) == baseName);
+      let world = game.items.contents.find(i => i.type == type && utility.extractBaseName(i.name) == baseName);
       if (world)
       {
         return world;
       }
-      for (let pack of game.wfrp4e.tags.getPacksWithTag("talent"))
+      for (let pack of game.wfrp4e.tags.getPacksWithTag(type))
       {
         let index = pack.indexed ? pack.index : await pack.getIndex();
-        let entry = index.find(i => i.type == "talent" && utility.extractBaseName(i.name) == baseName);
+        let entry = index.find(i => i.type == type && utility.extractBaseName(i.name) == baseName);
         if (entry)
         {
           return pack.getDocument(entry._id);
         }
       }
+    }
+
+    static async _onOpenSkill(ev, target)
+    {
+      (await this._findItemByName(target.dataset.name, "skill"))?.sheet?.render(true);
     }
 
     static async _onOpenTalent(ev, target)
@@ -327,6 +338,30 @@ export class SkillsTalentsStage extends BaseCharacterCreationStage
     {
       this.data.careerAdvances.spent = Object.values(this.data.careerSkills).reduce((a, b) => a + b, 0);
       this.data.careerAdvances.left = this.data.careerAdvances.total - this.data.careerAdvances.spent;
+    }
+
+    /**
+     * Names of the given skills that are Advanced (marked with an icon in the species skill lists)
+     */
+    async _findAdvancedSkills(names)
+    {
+      let advanced = [];
+      for (let name of names)
+      {
+        try 
+        {
+          let skill = await WFRP_Utility.findSkill(name);
+          if (skill && !skill.system.isBasic)
+          {
+            advanced.push(name);
+          }
+        }
+        catch(e)
+        {
+          // Skill not found: shown without the icon
+        }
+      }
+      return advanced;
     }
 
     _findDuplicateTalents()
@@ -429,10 +464,17 @@ export class SkillsTalentsStage extends BaseCharacterCreationStage
 
     _addEventListeners()
     {
+      // Species skill chips are dragged, so they open on double click
+      this.element.querySelectorAll(".skill-drag").forEach(el => {
+        el.addEventListener("dblclick", async () => {
+          (await this._findItemByName(el.dataset.skill, "skill"))?.sheet?.render(true);
+        })
+      })
+
       this.element.querySelectorAll("[data-action=selectTalent]").forEach(el => {
         el.addEventListener("dblclick", async () => {
           let talent = this.data.careerTalents[Number(el.dataset.index)];
-          (await this._findTalentDocument(talent?.name))?.sheet?.render(true);
+          (await this._findItemByName(talent?.name))?.sheet?.render(true);
         })
       })
 

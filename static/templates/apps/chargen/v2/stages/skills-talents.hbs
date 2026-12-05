@@ -5,8 +5,8 @@
             <div class="drop-container" data-drop="none">
                 <div class="drag-list">
                     {{#each data.speciesSkills.none}}
-                        <div class="skill-drag" data-skill="{{this}}">
-                            {{this}}
+                        <div class="skill-drag" data-skill="{{this}}" data-tooltip="Double-click to open">
+                            {{#if (includes ../data.advancedSkills this)}}<span class="advanced-icon" data-tooltip="Advanced">✠</span> {{/if}}{{this}}
                         </div>
                     {{/each}}
                 </div>
@@ -19,8 +19,8 @@
                     </div>
                     <div class="drag-list">
                         {{#each data.speciesSkills.three}}
-                            <div class="skill-drag" data-skill="{{this}}">
-                                {{this}}
+                            <div class="skill-drag" data-skill="{{this}}" data-tooltip="Double-click to open">
+                                {{#if (includes ../data.advancedSkills this)}}<span class="advanced-icon" data-tooltip="Advanced">✠</span> {{/if}}{{this}}
                             </div>
                         {{/each}}
                     </div>
@@ -31,8 +31,8 @@
                     </div>
                     <div class="drag-list">
                         {{#each data.speciesSkills.five}}
-                            <div class="skill-drag" data-skill="{{this}}">
-                                {{this}}
+                            <div class="skill-drag" data-skill="{{this}}" data-tooltip="Double-click to open">
+                                {{#if (includes ../data.advancedSkills this)}}<span class="advanced-icon" data-tooltip="Advanced">✠</span> {{/if}}{{this}}
                             </div>
                         {{/each}}
                     </div>
@@ -43,7 +43,7 @@
             <p>{{localize "CHARGEN.SkillsTalents.CareerSkills" points=data.careerAdvances.left}}</p>
             <div class="career-inputs">
                 {{#each data.careerSkills}}
-                    <div>{{@key}}<input type="number" data-skill="{{@key}}" value="{{this}}"></div>
+                    <div><a class="skill-link" data-action="openSkill" data-name="{{@key}}" data-tooltip="Click to open">{{#if (includes ../data.advancedSkills @key)}}<span class="advanced-icon" data-tooltip="Advanced">✠</span> {{/if}}{{@key}}</a><input type="number" data-skill="{{@key}}" value="{{this}}"></div>
                 {{/each}}
             </div>
         </div>
