@@ -44,7 +44,8 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
 
     _prepareStagesContext(context)
     {
-        context.stages = this.stages;
+        // In stage order, so stages added by modules (with an order) show in the right place
+        context.stages = Object.fromEntries(this.stageOrder.filter(id => this.stages[id]).map(id => [id, this.stages[id]]));
         context.stageContext = this.stageContext;
         return context;
     }
@@ -74,6 +75,9 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
         {
             return {species: this.stageResults.species.items[0]}
         }
+
+        // Stages added by modules
+        return {species: this.stageResults.species?.items[0], career: this.stageResults.career?.items[0]}
     }
 
     async _prepareContext(options)
