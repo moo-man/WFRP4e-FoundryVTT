@@ -59,53 +59,48 @@
     </div>
     {{/if}}
     {{#if speciesItem}}
-    <div class="statistics">
+    <div class="statistics species-card">
         <h3>{{speciesItem.name}}</h3>
-            <div class="stat-columns">
-                <table class="characteristics">
-                    {{#each speciesItem.system.characteristics}}
-                        <tr>
-                            <td>{{configLookup "characteristics" @key}}</td>
-                            <td>{{this.base}} + {{this.formula}}</td>
-                        </tr>
+
+        <table class="characteristics-strip">
+            <tr>
+                {{#each speciesCard.characteristics}}
+                <th data-tooltip="{{this.label}}">{{this.abbrev}}</th>
+                {{/each}}
+            </tr>
+            <tr>
+                {{#each speciesCard.characteristics}}
+                <td>{{this.base}}+{{this.formula}}</td>
+                {{/each}}
+            </tr>
+        </table>
+
+        <div class="meta-boxes">
+            <div class="meta-box"><span class="value">{{speciesItem.system.movement}}</span><span class="label">Movement</span></div>
+            <div class="meta-box"><span class="value">{{speciesItem.system.fate}}</span><span class="label">Fate</span></div>
+            <div class="meta-box"><span class="value">{{speciesItem.system.resilience}}</span><span class="label">Resilience</span></div>
+            <div class="meta-box"><span class="value">{{speciesItem.system.extra}}</span><span class="label">Extra</span></div>
+        </div>
+
+        <div class="traits">
+            <div class="skills">
+                <h4>Skills</h4>
+                <ul>
+                    {{#each speciesItem.system.skills.list}}
+                    <li>{{this}}</li>
                     {{/each}}
-                </table>
-
-                <div class="stat-side">
-                    <div class="meta-row">
-                        <table class="meta">
-                            <tr>
-                                <td>Movement</td>
-                                <td>{{speciesItem.system.movement}}</td>
-                            </tr>
-                            <tr>
-                                <td>Fate</td>
-                                <td>{{speciesItem.system.fate}}</td>
-                            </tr>
-                            <tr>
-                                <td>Resilience</td>
-                                <td>{{speciesItem.system.resilience}}</td>
-                            </tr>
-                            <tr>
-                                <td>Extra</td>
-                                <td>{{speciesItem.system.extra}}</td>
-                            </tr>
-                        </table>
-                        {{#if speciesItem.img}}
-                        <div class="species-img">
-                            <img src="{{speciesItem.img}}">
-                        </div>
-                        {{/if}}
-                    </div>
-                    <div class="skills">
-                        <p><strong>Skills: </strong> {{speciesSkills}}</p>
-                    </div>
-                    <div class="talents">
-                        <p><strong>Talents</strong>: {{speciesTalents}}{{#if speciesItem.system.talents.random}}, {{speciesItem.system.talents.random}} Random Talents{{/if}}</p>
-                    </div>
-                </div>
+                </ul>
             </div>
-
+            <div class="talents">
+                <h4>Talents</h4>
+                <ul>
+                    {{{speciesCard.talents}}}
+                    {{#if speciesItem.system.talents.random}}
+                    <li>{{speciesItem.system.talents.random}} Random Talents</li>
+                    {{/if}}
+                </ul>
+            </div>
+        </div>
     </div>
     {{/if}}
 </div>

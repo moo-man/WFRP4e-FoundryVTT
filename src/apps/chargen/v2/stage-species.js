@@ -50,11 +50,41 @@ export class SpeciesStage extends BaseCharacterCreationStage
         context.speciesItem = await (await this.speciesItem)?.system.compileSpecies();
         context.speciesSkills = context.speciesItem?.system.skills.list.join(", ")
         context.speciesTalents = context.speciesItem?.system.talents.choices.textDisplay;
+        context.speciesCard = await this._prepareSpeciesCard(context.speciesItem);
 
         context.subspeciesAvailable = await this.getSubspecies(context.activeSpecies);
 
         context.buttons = [{ type: "submit", label: "Submit Stage" }];
         return context;
+    }
+
+    /**
+     * Display data for the species card: characteristics strip and talent list
+     */
+    async _prepareSpeciesCard(species)
+    {
+        if (!species)
+        {
+            return null;
+        }
+        let config = game.wfrp4e.config;
+
+        let characteristics = Object.entries(species.system.characteristics).map(([key, value]) => ({
+            abbrev: game.i18n.localize(config.characteristicsAbbrev[key]),
+            label: game.i18n.localize(config.characteristics[key]),
+            base: value.base,
+            formula: value.formula
+        }));
+
+        // One entry per top level talent (an OR group stays as one entry), linked to the talent items
+        let choices = species.system.talents.choices;
+        let root = choices.structure;
+        let entries = (root?.type == "and" ? root.options : [root]).filter(i => i);
+        let talents = entries.map(entry => `<li>${choices._displayOptions(entry, {links: true})}</li>`).join("");
+
+        talents = talents ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(talents, {relativeTo: species}) : "";
+
+        return {characteristics, talents};
     }
 
     async _preparePartContext(partId, context, options) {
