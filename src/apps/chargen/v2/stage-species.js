@@ -57,20 +57,6 @@ export class SpeciesStage extends BaseCharacterCreationStage
         return context;
     }
 
-    async _onRender(options)
-    {
-        await super._onRender(options);
-        if (await this.activeSpecies)
-        {
-            let app = foundry.applications.instances.get("character-creation");
-            let width = app?.constructor.wideWidth ?? Math.min(1300, window.innerWidth - 50);
-            if (app && app.position.width < width)
-            {
-                app.setPosition({width, left: Math.max(0, (window.innerWidth - width) / 2)});
-            }
-        }
-    }
-
     async _preparePartContext(partId, context, options) {
         await super._preparePartContext(partId, context, options);
         if (partId == "result")

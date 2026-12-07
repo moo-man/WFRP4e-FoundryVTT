@@ -13,14 +13,8 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
         {
             tag: "form",
             classes : ["wfrp4e"],
-            window : {
-                frame: true,
-                positioned: true,
-                resizable: true
-            },
             position : {
-                width: 800,
-                height: 750
+
             },
         };
     
@@ -109,24 +103,6 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
         return el;
     }
 
-
-    /**
-     * Width used once a species is chosen (the species stage widens the window then)
-     */
-    static get wideWidth()
-    {
-        return Math.min(1300, window.innerWidth - 50);
-    }
-
-    restoreProgress(saved)
-    {
-        super.restoreProgress(saved);
-        // Resumed past species: open wide straight away (left unset so it is centred)
-        if (this.stageContext.species?.completed)
-        {
-            this.position.width = Math.max(this.position.width, this.constructor.wideWidth);
-        }
-    }
 
     getSystemData()
     {

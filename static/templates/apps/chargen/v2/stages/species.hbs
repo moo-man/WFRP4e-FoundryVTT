@@ -39,9 +39,10 @@
         </div>
 
         {{#unless rolledSpecies}}
-            <button data-action="rollSpecies" type="button">Roll</button>
+            <button class="roll-species" data-action="rollSpecies" type="button"><i class="fa-solid fa-dice-d20"></i> Roll</button>
         {{/unless}}
     </div>
+    {{#if activeSpecies}}
     <div class="subspecies">
         <h3>Subspecies</h3>
         {{#if subspeciesAvailable.length}}
@@ -52,14 +53,14 @@
                     </div>
                 {{/each}}
             </div>
-        {{else if activeSpecies}}
-            No subspecies available
         {{else}}
+            No subspecies available
         {{/if}}
     </div>
+    {{/if}}
+    {{#if speciesItem}}
     <div class="statistics">
         <h3>{{speciesItem.name}}</h3>
-        {{#if speciesItem}}
             <div class="stat-columns">
                 <table class="characteristics">
                     {{#each speciesItem.system.characteristics}}
@@ -104,7 +105,7 @@
                     </div>
                 </div>
             </div>
-        {{/if}}
 
     </div>
+    {{/if}}
 </div>

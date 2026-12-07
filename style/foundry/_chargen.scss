@@ -2,33 +2,11 @@
     color: black;
     font-family: var(--primary-font);
     box-shadow: 0 0 30px  inset black;
-    font-size: var(--font-size-14);
+    font-size: var(--font-size-18);
     display: flex;
     flex-direction: column;
 
-    &.wfrp4e {
-        // Framed popup window instead of the library's full-screen overlay
-        min-width: 700px;
-        min-height: 500px;
-
-        .window-content {
-            display: flex;
-            flex-direction: column;
-            padding: 0.5rem 1.5rem 1rem;
-            overflow: hidden;
-            gap: 0.25rem;
-        }
-
-        .stages,
-        .form-footer {
-            flex: 0 0 auto;
-        }
-
-        // Window header already has a close button
-        .stages .controls .close {
-            display: none;
-        }
-    }
+    padding: 0px 2rem;
 
     .inactive {
         opacity: 0.5;
@@ -148,17 +126,23 @@
             [data-application-part=species]
             {
                 display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                // Centre the columns as a group vertically, keeping their tops aligned
+                align-content: safe center;
+                align-items: flex-start;
                 gap: 2rem;
                 width: 100%;
                 flex: 1 1 0;
                 min-height: 0;
                 overflow-y: auto;
-                padding-top: 1rem;
+                padding: 1rem 0;
                 > * {
                     display: flex;
                     flex-direction: column;
                     h3 {
                         margin: 0 0 0.5rem;
+                        text-align: center;
                     }
                 }
 
@@ -166,6 +150,8 @@
                 .subspecies {
                     flex: 0 0 auto;
                     gap: 1rem;
+                    align-items: center;
+                    text-align: center;
                 }
 
                 .species-list {
@@ -192,6 +178,16 @@
                 .species-result {
                     display: flex;
                     flex-direction: column;
+                    align-items: center;
+                    gap: 0.5rem;
+                    font-size: var(--font-size-20);
+                }
+
+                .roll-species {
+                    align-self: stretch;
+                    height: 3rem;
+                    font-family: var(--header-font);
+                    font-size: var(--font-size-24);
                     gap: 0.5rem;
                 }
 
@@ -215,11 +211,12 @@
             }
 
             .statistics {
-                font-size: var(--font-size-14);
                 display: flex;
                 flex-direction: column;
-                flex: 1 1 0;
+                flex: 0 1 auto;
                 min-width: 0;
+                // Keeps skills and talents wrapping under their tables instead of running to the screen edge
+                max-width: 45rem;
                 gap: 1rem;
                 .stat-columns {
                     display: flex;
@@ -262,7 +259,7 @@
                     width: auto;
                     td {
                         height: auto;
-                        padding: 0.15rem 0.5rem;
+                        padding: 0.3rem 0.75rem;
                         white-space: nowrap;
                     }
                     tr {

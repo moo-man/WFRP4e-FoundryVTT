@@ -24,7 +24,7 @@
 
 
             font-family: var(--header-font);
-            font-size: var(--font-size-20);
+            font-size: var(--font-size-28);
 
             &.completed {
                 color: #2f5d1f;
@@ -40,46 +40,4 @@
     .controls > * {
         color: var(--color-form-input);
     }
-
-    // Framed popup: same frame and parchment as item sheets
-    &.wfrp4e.application {
-        --color-text-primary: var(--color-grey1);
-        border: 1px solid;
-        border-image: url(./ui/backgrounds/item-sheet.webp) 4 repeat;
-        border-image-slice: 59;
-        border-image-width: 59px;
-        border-image-outset: 0px;
-        padding: 2rem;
-        background: none;
-        box-shadow: none;
-
-        @include window-header();
-
-        .window-header {
-            background: none;
-            border: none;
-            padding-bottom: 20px;
-            .window-title {
-                font-size: var(--font-size-20);
-                line-height: 1.5;
-                overflow: visible;
-            }
-        }
-
-        .window-content {
-            background: url(./ui/backgrounds/parchment-texture.webp);
-            margin: -10px 26px 26px 26px;
-            box-shadow: 0px 0px 10px inset black;
-            color: black;
-        }
-
-        .window-resize-handle {
-            right: 15px;
-            bottom: 30px;
-            background: none;
-            width: 20px;
-            height: 20px;
-        }
-    }
 }
-
