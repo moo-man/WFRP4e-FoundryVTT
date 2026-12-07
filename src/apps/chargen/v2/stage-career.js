@@ -147,13 +147,24 @@ export class CareerStage extends BaseCharacterCreationStage
         }
     }
 
-    async addCareerChoice(number = 1) {
+    /**
+     * @param {Number} number How many careers to roll
+     * @param {Boolean} unique Reroll any career already among the choices
+     */
+    async addCareerChoice(number = 1, {unique = false} = {}) {
 
-        for (let i = 0; i < number; i++) 
+        for (let i = 0; i < number; i++)
         {
-          let careerResult = await this.rollCareerTable()
-          let careerName = careerResult.results[0].name;
-    
+          let careerName = await this.rollCareerName();
+          if (unique)
+          {
+            let attempts = 0;
+            while (this.data.careerChoices.some(c => c.system.careergroup.value == careerName) && attempts++ < 100)
+            {
+              careerName = await this.rollCareerName();
+            }
+          }
+
           // Some books that add careers define replacement options, such as (If you roll career X you can use this new career Y (e.g. Soldier to Ironbreaker))
           // If there's a replacement option for a given career, add that replacement career too
           let replacementOptions = game.wfrp4e.config.speciesCareerReplacements[this.data.species]?.[careerName] || []
@@ -184,6 +195,11 @@ export class CareerStage extends BaseCharacterCreationStage
   async rollCareerTable()
   {
     return (await this.data.table).roll();
+  }
+
+  async rollCareerName()
+  {
+    return (await this.rollCareerTable()).results[0].name;
   }
       
     /**
@@ -240,7 +256,8 @@ export class CareerStage extends BaseCharacterCreationStage
         // Second step, Roll 2 more careers
         if (this.data.step == 2) {
           this.data.xp = 25;
-          await this.addCareerChoice(2);
+          // Reroll any duplicate of the first career, or of each other
+          await this.addCareerChoice(2, {unique: true});
         }
         // Third step, keep rolling careers
         if (this.data.step >= 3) {
