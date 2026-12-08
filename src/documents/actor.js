@@ -1334,7 +1334,7 @@ export default class ActorWFRP4e extends WarhammerActor
     if (!this._itemTags) 
     {
       let tags = new Set(game.documentTypes.Item);
-      let items = this.items.contents;
+      let items = this.items.contents.filter(i => !i.system.isOptional);
       for (const item of items) 
       {
         tags = tags.union(item.system.tags || new Set());

@@ -298,4 +298,10 @@
             }
         }
     }
+
+    .sheet-list.optional {
+        .list-content  {
+            min-height: 2rem
+        };
+    }
 }

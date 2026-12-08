@@ -62,6 +62,10 @@ let fields = foundry.data.fields;
         return false;
     }
 
+    get DisplayName() {
+      return this.parent.name;
+    }
+
     async use(actor, {context={}, options={}}={})
     {
       if (this.spend?.momentum && game.wfrp5e.tests)
@@ -142,4 +146,18 @@ let fields = foundry.data.fields;
     {
         
     } 
+
+    // If an item effect is disabled it should still transfer to the actor, so that it's visibly disabled
+    shouldTransferEffect() 
+    {
+        return !this.isOptional;
+    }
+
+    get isOptional()
+    {
+      if (this.parent.actor)
+      {
+        return !!this.parent.actor.system.optional?.has({id: this.parent.id});
+      }
+    }
  }

@@ -169,6 +169,19 @@
                     .row-content {
                         
                     }
+
+                    .list-button {
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        button {
+
+                            height: 1.5rem;
+                            min-height: 1.5rem;
+                            @include styled-button();
+                        }
+                    }
+            
                 }
             }
 
@@ -238,10 +251,6 @@
 
         .sheet-button {
             @include styled-button();
-            height: 1.5rem;
-            padding: 0px 6px;
-            line-height: 1.5rem;
-            min-height: 1.5rem;
         }
 
         .sheet-effect-buttons {

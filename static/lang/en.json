@@ -1315,6 +1315,7 @@
     "ITEM.CastSkillOverride" : "Cast Skill Override",
     "ITEM.AttackType" : "Attack Type",
     "ITEM.Maximum" : "Maximum",
+    "ITEM.Optional" : "Optional",
     "CHAR.WS": "Weapon Skill",
     "CHAR.BS": "Ballistic Skill",
 	"CHAR.S": "Strength",

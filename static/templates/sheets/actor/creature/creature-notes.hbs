@@ -52,6 +52,41 @@
             {{/each}}
         </div>
     </div>
+        
+    <div class="sheet-list optional">
+        <div class="list-header row-content">
+            <div class="list-name">{{localize "ITEM.Optional"}}</div>
+            <div>{{localize "Type"}}</div>
+            <div></div>
+            <div class="list-controls"></div>
+        </div>
+        <div class="list-content droppable">
+            {{#each system.optional.documents}}
+            <div class="list-row" data-uuid="{{this.uuid}}">
+                <div class="row-content">
+                    <div class="list-name">
+                        <img src="{{this.img}}">
+                        <a class="label" data-action="toggleSummary">{{this.DisplayName}}</a>
+                    </div>
+                    <div>
+                        {{localize (concat "TYPES.Item." this.type)}}
+                    </div>
+                    <div class="list-button">
+                        <button type="button" class="" data-action="includeItem">Include</button>
+                    </div>
+                    <div class="list-controls">
+                        <a class="list-control" data-action="deleteEmbedded"><i class="fa-regular fa-xmark"></i></a>
+                    </div>
+                </div>
+                {{> sheetButtons document=this}}
+                <div class="dropdown-content collapsed">
+
+                </div>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+
     {{#if items.template.length}}
     <div class="sheet-list condensed">
         <div class="list-header row-content">

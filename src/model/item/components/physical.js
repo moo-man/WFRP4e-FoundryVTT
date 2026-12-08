@@ -15,7 +15,7 @@ export class PhysicalItemModel extends BaseItemModel
             value: new fields.NumberField({initial: 1, min : 0})
         });
         schema.encumbrance = new fields.SchemaField({
-            value: new fields.NumberField()
+            value: new fields.NumberField({initial: 0})
         });
         schema.price = new fields.SchemaField({
             gc: new fields.NumberField(),

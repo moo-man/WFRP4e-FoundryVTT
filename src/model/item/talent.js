@@ -60,7 +60,7 @@ export class TalentModel extends BaseItemModel {
         // Record advancement if the talent is in the owner's career
         if (this.parent.isOwned)
         {
-            this.parent.actor.system.career.handleTalentAdvancement(this.parent);
+            this.parent.actor.system.career?.handleTalentAdvancement(this.parent);
         }
     }
 

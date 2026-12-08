@@ -1013,7 +1013,7 @@ export default class TestWFRP extends WarhammerTestBase {
     if (game.settings.get("wfrp4e", "homebrew").mooOvercasting && this.spell) {
       game.wfrp4e.utility.logHomebrew("mooOvercasting")
 
-      let spent = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.lore.value] == "Dhar") ? 1 : 2
+      let spent = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.system.primaryLore] == "Dhar") ? 1 : 2
       this.result.SL = `+${this.result.SL - spent}`
       await this.calculateDamage()
     }
@@ -1034,7 +1034,7 @@ export default class TestWFRP extends WarhammerTestBase {
     //@HOUSE 
     if (game.settings.get("wfrp4e", "homebrew").mooOvercasting) {
       game.wfrp4e.utility.logHomebrew("mooOvercasting")
-      let multiplier = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.lore.value] == "Dhar") ? 1 : 2
+      let multiplier = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.system.primaryLore] == "Dhar") ? 1 : 2
       this.result.SL = `+${Number(this.result.SL) + (multiplier * (overcastData.total - overcastData.available))}`
       await this.calculateDamage()
     }

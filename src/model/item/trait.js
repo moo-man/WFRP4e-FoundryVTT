@@ -17,6 +17,8 @@ export class TraitModel extends PropertiesMixin(BaseItemModel)
         schema.test = new fields.EmbeddedDataField(TestDataModel);
         schema.attack = new fields.SchemaField({
           type : new fields.StringField({initial: "", choices : {melee : game.i18n.localize("Melee"), ranged : game.i18n.localize("Ranged")}, blank: true}),
+          reach: new fields.StringField(),
+          range: new fields.StringField(),
           damage: new fields.SchemaField({
             value: new fields.NumberField({nullable: true}),
             characteristic: new fields.StringField({choices : game.wfrp4e.config.characteristics,  blank: true}),
@@ -214,7 +216,7 @@ export class TraitModel extends PropertiesMixin(BaseItemModel)
 
 
     shouldTransferEffect(effect) {
-        return this.enabled;
+        return super.shouldTransferEffect(effect) && this.enabled;
     }
 
     async toEmbed(config, options={})
