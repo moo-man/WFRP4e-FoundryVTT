@@ -443,11 +443,10 @@ export class CareerModel extends BaseItemModel
             skillIndex = tier.system.skills.length;                   // Set skill cutoff for next tier
 
             let skillLinks = thisTierSkill.map(name => {
-              let baseName = name.split("(")[0].trim();
-              let found = skillLookup.find(i => i.name == name);
+              let found = skillLookup.find(i => game.wfrp4e.utility.matchItemName(i, name));
               if (!found)
               {
-                found = skillLookup.find(i => i.baseName == baseName)
+                found = skillLookup.find(i => game.wfrp4e.utility.matchItemName(i, name, {baseName: true}))
               }
               return `@UUID[${found?.uuid || "unknown"}]{${name}}`;
             })
@@ -456,11 +455,10 @@ export class CareerModel extends BaseItemModel
             let income = tier.system.incomeSkill.map(i => tier.system.skills[i]).filter(i => i).join(", ");
 
             let talentLinks = tier.system.talents.map(name => {
-              let baseName = name.split("(")[0].trim();
-              let found = talentLookup.find(i => i.name == name);
+              let found = talentLookup.find(i => game.wfrp4e.utility.matchItemName(i, name));
               if (!found)
               {
-                found = talentLookup.find(i => i.baseName == baseName)
+                found = talentLookup.find(i => game.wfrp4e.utility.matchItemName(i, name, {baseName: true}))
               }
               return `@UUID[${found?.uuid || "unknown"}]{${name}}`;
             })
