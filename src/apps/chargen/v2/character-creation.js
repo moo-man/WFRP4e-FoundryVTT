@@ -88,13 +88,19 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
         let character = this.compileCharacter();
         let data = this.compileResults();
 
+        let talents = character.itemTypes.talent.map(i =>
+        {
+            let uuid = i._stats?.compendiumSource || i.flags?.core?.sourceId;
+            return uuid ? `@UUID[${uuid}]{${i.name}}` : i.name;
+        }).join(", ");
+
         let templateData = {
             character, 
             species: this.stageResults.species?.items[0], 
             career: this.stageResults.career?.items[0],
-            skills: Object.keys(data.skillAdvances || {}).filter(i => data.skillAdvances[i]).map(i => `${i} ${data.skillAdvances[i]}`).join(", "),
-            talents: character.itemTypes.talent.map(i => i.name).join(", "),
-            trappings: character.itemTags.physical?.map(i => i.name).join(", ")
+            skills: (await this._skillsDisplay(character, data.skillAdvances || {})).join(", "),
+            talents: await foundry.applications.ux.TextEditor.implementation.enrichHTML(talents),
+            trappings: character.itemTags.physical?.map(i => i.system.quantity?.value > 1 ? `${i.name} (${i.system.quantity.value})` : i.name).join(", ")
         }
 
         let html = await foundry.applications.handlebars.renderTemplate("systems/wfrp4e/templates/apps/chargen/v2/character-data.hbs", templateData);
@@ -103,6 +109,25 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
         return el;
     }
 
+
+    // "Perception +8 (63)": advances and the test value from the skill's characteristic
+    async _skillsDisplay(character, skillAdvances)
+    {
+        this._skillCache ??= {};
+        let skills = [];
+        for (let [name, advances] of Object.entries(skillAdvances))
+        {
+            if (!advances)
+            {
+                continue;
+            }
+            this._skillCache[name] ??= WFRP_Utility.findSkill(name).catch(() => null);
+            let characteristic = (await this._skillCache[name])?.system.characteristic.value;
+            let base = character.system.characteristics[characteristic]?.value;
+            skills.push(base != undefined ? `${name} +${advances} (${base + advances})` : `${name} +${advances}`);
+        }
+        return skills;
+    }
 
     getSystemData()
     {
