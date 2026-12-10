@@ -109,7 +109,7 @@ export class CareerStage extends BaseCharacterCreationStage
             return;
         }
 
-        // Like the old chargen (which showed the enriched description), open the journal page the career links to
+        // Open the journal page the career description links to
         let pageUuid = document.system.description?.value?.match(/@UUID\[([^\]]*JournalEntryPage[^\]]*)\]/)?.[1];
         let page = pageUuid && await fromUuid(pageUuid);
         if (page)
@@ -149,7 +149,8 @@ export class CareerStage extends BaseCharacterCreationStage
 
     /**
      * @param {Number} number How many careers to roll
-     * @param {Boolean} unique Reroll any career already among the choices
+     * @param {Object} [options]
+     * @param {Boolean} [options.unique] Reroll any career already among the choices
      */
     async addCareerChoice(number = 1, {unique = false} = {}) {
 

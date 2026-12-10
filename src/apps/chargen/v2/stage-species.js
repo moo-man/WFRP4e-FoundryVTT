@@ -152,7 +152,7 @@ export class SpeciesStage extends BaseCharacterCreationStage
         await super.getStageResults(formData);
 
 
-        // speciesItem is the chosen subspecies (if any), otherwise the species
+        // A subspecies is merged with its parent species
         let species = (await (await this.speciesItem).system.compileSpecies()).toObject();
         return {
             items: [species],

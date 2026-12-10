@@ -197,7 +197,7 @@ export class WFRP4eCharacterCreation extends StagedCharacterCreation
     }
 
     /**
-     * Basic skills plus every advanced skill, with the advances from the Skills & Talents stage (as the v1 flow)
+     * Basic skills plus every advanced skill, with the advances from the Skills & Talents stage
      */
     async _compileSkills(skillAdvances)
     {

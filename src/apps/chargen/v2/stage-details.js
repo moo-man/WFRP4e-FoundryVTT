@@ -101,7 +101,7 @@ export class DetailsStage extends BaseCharacterCreationStage
     }
 
     /**
-     * Roll the species' eye or hair table. Falls back to the keyed system table (as in v1) if the species has none linked.
+     * Roll the species' eye or hair table. Falls back to the keyed system table if the species has none linked.
      */
     async _rollSpeciesTable(type, legacyKey)
     {
