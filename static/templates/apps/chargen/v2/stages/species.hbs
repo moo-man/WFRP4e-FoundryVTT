@@ -102,5 +102,11 @@
             </div>
         </div>
     </div>
+    {{!-- Always present (even without art) so the layout doesn't shift between species --}}
+    <div class="species-art">
+        {{#if speciesArt}}
+        <img src="{{speciesArt}}" alt="{{speciesItem.name}}">
+        {{/if}}
+    </div>
     {{/if}}
 </div>

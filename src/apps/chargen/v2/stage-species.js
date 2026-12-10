@@ -51,6 +51,7 @@ export class SpeciesStage extends BaseCharacterCreationStage
         context.speciesSkills = context.speciesItem?.system.skills.list.join(", ")
         context.speciesTalents = context.speciesItem?.system.talents.choices.textDisplay;
         context.speciesCard = await this._prepareSpeciesCard(context.speciesItem);
+        context.speciesArt = await this._speciesArt();
 
         context.subspeciesAvailable = await this.getSubspecies(context.activeSpecies);
 
@@ -85,6 +86,23 @@ export class SpeciesStage extends BaseCharacterCreationStage
         talents = talents ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(talents, {relativeTo: species}) : "";
 
         return {characteristics, talents};
+    }
+
+    /**
+     * Artwork shown next to the species card: the species item's own image, or the parent species'
+     * image when a subspecies only has a default icon. Nothing when neither has real art.
+     */
+    async _speciesArt()
+    {
+        let isDefault = img => !img || img == Item.implementation.DEFAULT_ICON || ["icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", "blank.png"].some(i => img.includes(i));
+        let species = await this.speciesItem;
+        for (let item of [species, await species?.system.subspeciesOf?.document])
+        {
+            if (item && !isDefault(item.img))
+            {
+                return item.img;
+            }
+        }
     }
 
     async _preparePartContext(partId, context, options) {

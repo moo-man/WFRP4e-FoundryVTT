@@ -128,7 +128,6 @@
                 display: flex;
                 flex-wrap: wrap;
                 justify-content: center;
-                // Centre the columns as a group vertically, keeping their tops aligned
                 align-content: safe center;
                 align-items: flex-start;
                 gap: 2rem;
@@ -230,7 +229,6 @@
                     border-bottom: 1px solid rgba(0, 0, 0, 0.4);
                 }
 
-                // Like the character sheet: abbreviations over values
                 .characteristics-strip {
                     margin: 0;
                     width: 100%;
@@ -305,6 +303,21 @@
                             break-inside: avoid;
                         }
                     }
+                }
+            }
+
+            .species-art {
+                flex: 0 0 18rem;
+                width: 18rem;
+                height: 27rem;
+                img {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                    object-position: center;
+                    border: none;
+                    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
                 }
             }
         }
@@ -506,7 +519,6 @@
                     box-shadow: 0 0 3px rgba(0, 0, 0, 0.5) inset;
                 }
                 &.tier1 span { background: rgba(0, 0, 0, 0.08); }
-                // Same as the coinage colours (brass pennies, silver shillings, gold crowns)
                 &.tier2 span { background: #c2742f; }
                 &.tier3 span { background: #C0C0C0; }
                 &.tier4 span { background: #FFD700; }
