@@ -19,7 +19,8 @@ export class TrappingsStage extends BaseCharacterCreationStage
               rollIncome: this._onRollIncome,
               openTrapping: this._onOpenTrapping,
               removeTrapping: this._onRemoveTrapping,
-              setMissing: this._onSetMissing
+              setMissing: this._onSetMissing,
+              browseTrappings: this._onBrowseTrappings
             },
             dragDrop: [{ dropSelector: ".added-trappings" }]
         };
@@ -244,11 +245,46 @@ export class TrappingsStage extends BaseCharacterCreationStage
       {
         return;
       }
+      if (this._addTrapping(document))
+      {
+        this.render({force: true});
+      }
+    }
+
+    static async _onBrowseTrappings(ev, target)
+    {
+      let selected = await warhammer.apps.CompendiumBrowser.select({
+        filters: {
+          locked: {
+            documentClass: "Item",
+            types: new Set(game.wfrp4e.config.trappingItems)
+          }
+        },
+        selection: {min: 1}
+      });
+      if (!selected)
+      {
+        return;
+      }
+      for (let uuid of selected)
+      {
+        let document = await fromUuid(uuid);
+        if (document)
+        {
+          this._addTrapping(document);
+        }
+      }
+      this.render({force: true});
+    }
+
+    _addTrapping(document)
+    {
       if (!game.wfrp4e.config.trappingItems.includes(document.type))
       {
-        return ui.notifications.error(this.error("NotATrapping", {name: document.name}).message);
+        ui.notifications.error(this.error("NotATrapping", {name: document.name}).message);
+        return false;
       }
       this.data.added.push({uuid: document.uuid, data: document.toObject()});
-      this.render({force: true});
+      return true;
     }
 }

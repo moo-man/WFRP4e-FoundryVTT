@@ -25,10 +25,8 @@
         </div>
 
         {{#if missing.length}}
-        <h3>
-            {{localize "CHARGEN.Trappings.MissingTrappings"}}
-            <i data-tooltip-direction="UP" data-tooltip="{{localize 'CHARGEN.Trappings.MissingTrappingsDescription'}}" class="fa-regular fa-circle-question"></i>
-        </h3>
+        <h3>{{localize "CHARGEN.Trappings.MissingTrappings"}}</h3>
+        <div class="missing-hint">{{{localize "CHARGEN.Trappings.MissingTrappingsDescription"}}}</div>
         <div class="missing-trappings">
             {{#each missing}}
             <div class="missing-trapping {{#unless this.keep}}removed{{/unless}}">
@@ -43,7 +41,10 @@
     </div>
 
     <div class="trapping-side">
-        <h3>{{localize "CHARGEN.Trappings.AddedTrappings"}}</h3>
+        <div class="added-header">
+            <h3>{{localize "CHARGEN.Trappings.AddedTrappings"}}</h3>
+            <button type="button" data-action="browseTrappings"><i class="fa-solid fa-book-open"></i> {{localize "CHARGEN.Trappings.OpenBrowser"}}</button>
+        </div>
         <div class="added-trappings">
             {{#each added}}
             <div class="chargen-option" data-action="openTrapping" data-index="{{this.index}}" {{#if this.openable}}data-tooltip="Click to open"{{/if}}>
