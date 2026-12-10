@@ -287,6 +287,16 @@ export class AttributesStage extends BaseCharacterCreationStage
 
     static async _onSwapCharacteristics(ev, target)
     {
+      if (this.data.swapping)
+      {
+        for(let c in this.data.characteristics)
+        {
+          this.data.characteristics[c].roll = this.data.characteristics[c].original;
+        }
+        this.data.swapping = false;
+        this.render({force: true});
+        return;
+      }
       this.data.swapping = true;
       this.data.allocating = false;
       this.render({force: true})
