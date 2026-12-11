@@ -50,11 +50,59 @@ export class SpeciesStage extends BaseCharacterCreationStage
         context.speciesItem = await (await this.speciesItem)?.system.compileSpecies();
         context.speciesSkills = context.speciesItem?.system.skills.list.join(", ")
         context.speciesTalents = context.speciesItem?.system.talents.choices.textDisplay;
+        context.speciesCard = await this._prepareSpeciesCard(context.speciesItem);
+        context.speciesArt = await this._speciesArt();
 
         context.subspeciesAvailable = await this.getSubspecies(context.activeSpecies);
 
         context.buttons = [{ type: "submit", label: "Submit Stage" }];
         return context;
+    }
+
+    /**
+     * Display data for the species card: characteristics strip and talent list
+     */
+    async _prepareSpeciesCard(species)
+    {
+        if (!species)
+        {
+            return null;
+        }
+        let config = game.wfrp4e.config;
+
+        let characteristics = Object.entries(species.system.characteristics).map(([key, value]) => ({
+            abbrev: game.i18n.localize(config.characteristicsAbbrev[key]),
+            label: game.i18n.localize(config.characteristics[key]),
+            base: value.base,
+            formula: value.formula
+        }));
+
+        // One entry per top level talent (an OR group stays as one entry), linked to the talent items
+        let choices = species.system.talents.choices;
+        let root = choices.structure;
+        let entries = (root?.type == "and" ? root.options : [root]).filter(i => i);
+        let talents = entries.map(entry => `<li>${choices._displayOptions(entry, {links: true})}</li>`).join("");
+
+        talents = talents ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(talents, {relativeTo: species}) : "";
+
+        return {characteristics, talents};
+    }
+
+    /**
+     * Artwork shown next to the species card: the species item's own image, or the parent species'
+     * image when a subspecies only has a default icon. Nothing when neither has real art.
+     */
+    async _speciesArt()
+    {
+        let isDefault = img => !img || img == Item.implementation.DEFAULT_ICON || ["icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", "blank.png"].some(i => img.includes(i));
+        let species = await this.speciesItem;
+        for (let item of [species, await species?.system.subspeciesOf?.document])
+        {
+            if (item && !isDefault(item.img))
+            {
+                return item.img;
+            }
+        }
     }
 
     async _preparePartContext(partId, context, options) {
@@ -104,11 +152,12 @@ export class SpeciesStage extends BaseCharacterCreationStage
         await super.getStageResults(formData);
 
 
-        let species = (await (await this.activeSpecies).system.compileSpecies()).toObject();
+        // A subspecies is merged with its parent species
+        let species = (await (await this.speciesItem).system.compileSpecies()).toObject();
         return {
             items: [species],
             "system.details.experience.total" : this._computeXP(),
-            "system.details.move.value" : species.system.move,
+            "system.details.move.value" : species.system.movement,
             "system.status.fate.value" : species.system.fate,
             "system.status.resilience.value" : species.system.resilience
 
@@ -172,6 +221,13 @@ export class SpeciesStage extends BaseCharacterCreationStage
     {
 
         let uuid = target.closest("[data-uuid]").dataset.uuid;
+
+        // A subspecies only applies to the species it belongs to
+        if (uuid != (await this.activeSpecies)?.uuid)
+        {
+            delete this.data.subspecies;
+        }
+
         // If chosen a species you rolled, don't consider it chosen
         if (uuid == this.data.rolled)
         {
@@ -197,7 +253,15 @@ export class SpeciesStage extends BaseCharacterCreationStage
     {
 
         let uuid = target.closest("[data-uuid]").dataset.uuid;
-        this.data.subspecies = uuid;
+        // Clicking the selected subspecies again returns to the base species
+        if (this.data.subspecies == uuid)
+        {
+            delete this.data.subspecies;
+        }
+        else
+        {
+            this.data.subspecies = uuid;
+        }
         this.render({force: true});
     }
 }

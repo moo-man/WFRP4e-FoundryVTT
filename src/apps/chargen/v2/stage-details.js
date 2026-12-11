@@ -28,6 +28,7 @@ export class DetailsStage extends BaseCharacterCreationStage
     handleStageArgs({species})
     {
         this.data.species = new Item.implementation(species);
+        this.data.details = {};
     }
 
     async getStageResults(formData) 
@@ -84,7 +85,38 @@ export class DetailsStage extends BaseCharacterCreationStage
     }
 
     async rollName() {
-      return NameGenWfrp.generateName({ species: this.data.species.system.key, gender: this.element.querySelector("[name=gender]").value});
+      // Subspecies keys (e.g. reiklander) have no name generator, use the base species
+      let key = (await this._baseSpeciesKey())?.toLowerCase();
+      if (!NameGenWfrp[key])
+      {
+        key = "human";
+      }
+      return NameGenWfrp.generateName({ species: key, gender: this.element.querySelector("[name=gender]").value});
+    }
+
+    async _baseSpeciesKey()
+    {
+      let parent = await this.data.species.system.subspeciesOf?.document;
+      return parent?.system.key || this.data.species.system.key;
+    }
+
+    /**
+     * Roll the species' eye or hair table. Falls back to the keyed system table if the species has none linked.
+     */
+    async _rollSpeciesTable(type, legacyKey)
+    {
+      let table = await this.data.species.system.tables[type]?.document;
+      if (!table)
+      {
+        return (await game.wfrp4e.tables.rollTable(legacyKey, {}, await this._baseSpeciesKey()))?.text;
+      }
+      let result = (await table.roll()).results[0];
+      // Text results keep their text in description (name is only set for document results)
+      let text = result?.name || result?.description || "";
+      text = text.replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1");
+      let div = document.createElement("div");
+      div.innerHTML = text;
+      return div.textContent.trim();
     }
 
     async rollAge() {
@@ -103,15 +135,11 @@ export class DetailsStage extends BaseCharacterCreationStage
     }
 
     async rollEyes() {
-      let table = await this.data.species.system.tables.eye.document;
-      let result = await table.roll();
-      return result.results[0].name;
+      return this._rollSpeciesTable("eye", "eyes");
     }
 
     async rollHair() {
-      let table = await this.data.species.system.tables.hair.document;
-      let result = await table.roll();
-      return result.results[0].name;
+      return this._rollSpeciesTable("hair", "hair");
     }
 
     async rollMotivation() {
@@ -120,7 +148,7 @@ export class DetailsStage extends BaseCharacterCreationStage
 
     _addEventListeners()
     {
-      this.element.querySelectorAll("input").forEach(el=> {
+      this.element.querySelectorAll("input, textarea").forEach(el=> {
           el.addEventListener("change", (ev) => {
             this.data.details[ev.target.name] = ev.target.value;
           })

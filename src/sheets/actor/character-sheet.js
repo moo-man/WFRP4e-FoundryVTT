@@ -177,7 +177,8 @@ export default class ActorSheetWFRP4eCharacter extends StandardWFRP4eActorSheet
     static _onToggleTrapping(ev, target)
     {
       let career = this._getDocument(ev)
-      let trappingIndex = Number(target.dataset.index);
+      // Required trappings are identified by name (trappingsOwned stores names)
+      let trappingIndex = target.dataset.index;
 
       // If trapping not owned, set to owned, otherwise remove flag
       // This cannot unselect a trapping *actually* owned by the actor

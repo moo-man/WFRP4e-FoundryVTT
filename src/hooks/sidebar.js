@@ -1,4 +1,4 @@
-import CharGenWfrp4e from "../apps/chargen/char-gen.js";
+import { WFRP4eCharacterCreation } from "../apps/chargen/v2/character-creation.js";
 
 export default function() {
   Hooks.on("renderActorDirectory", async (app, html) =>
@@ -7,7 +7,7 @@ export default function() {
       button.textContent = game.i18n.localize("BUTTON.CharacterCreation");
       button.classList.add("character-creation");
 
-      button.onclick = () => {CharGenWfrp4e.start();}
+      button.onclick = () => {WFRP4eCharacterCreation.start();}
       let div = document.createElement("div");
       div.classList.add("action-buttons", "flexrow")
       div.appendChild(button);

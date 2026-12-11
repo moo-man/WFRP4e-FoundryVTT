@@ -3,7 +3,7 @@
         <div class="table-content">
 
             {{#each table.results}}
-                <div data-action="chooseCareer" class="chargen-option result {{#if (eq this.id ../manuallyChosen)}}selected{{/if}}" data-id="{{this.id}}">
+                <div data-action="chooseCareer" class="chargen-option result {{#if (eq this.id ../manuallyChosen)}}selected{{/if}}" data-id="{{this.id}}" data-tooltip="Double-click to open">
                     <div class="icon">
                         <img src="{{this.img}}">
                     </div>
@@ -27,7 +27,7 @@
 
         <div class="career-list">
             {{#each careerChoices}}
-                <div class="chargen-option {{#if (eq ../selectedCareer.id this._id)}}selected{{/if}}" data-action="selectCareer" data-id="{{this._id}}">
+                <div class="chargen-option {{#if (eq ../selectedCareer.id this._id)}}selected{{/if}}" data-action="selectCareer" data-id="{{this._id}}" data-tooltip="Double-click to open">
                     <div class="icon">
                         <img src="{{this.img}}">
                     </div>
