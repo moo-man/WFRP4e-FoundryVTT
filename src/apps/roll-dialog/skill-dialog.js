@@ -162,7 +162,7 @@ export default class SkillDialog extends CharacteristicDialog {
      */
     static applySpellcasterArmour(dialog, {ignoreMetal = false, ignoreLeather = false, field = "slBonus"} = {})
     {
-        if (!game.settings.get("wfrp4e", "homebrew").spellcasterArmourPenalties) return;
+        if (!game.settings.get("wfrp4e", "spellcasterArmourPenalties")) return;
 
         let locations = { head: 0, lArm: 0, rArm: 0, lLeg: 0, rLeg: 0, body: 0 };
 
