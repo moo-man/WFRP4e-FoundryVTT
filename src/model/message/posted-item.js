@@ -85,8 +85,7 @@ export class PostedItemMessageModel extends WarhammerMessageModel {
     let paid = await game.wfrp4e.market.handlePlayerPayment({payString : game.wfrp4e.market.amountToString(this.itemData.system.price), itemData : this.itemData});
     for(let actor of paid)
     {
-      const hasItem = actor.itemTypes[this.itemData.type].find(i => i.name === this.itemData.name
-          && i._stats.compendiumSource === this.itemData._stats.compendiumSource);
+      const hasItem = actor.itemTypes[this.itemData.type].find(i => i.name === this.itemData.name);
       if(hasItem) {
         await actor.updateEmbeddedDocuments("Item", [{
           _id : hasItem.id,
