@@ -149,6 +149,43 @@ export default class SkillDialog extends CharacteristicDialog {
         }
     }
 
+    /**
+     * Repelling the Winds (CB p.237): Casting and Channelling Tests suffer -1 SL per Armour Point
+     * on the most armoured location, counting only metal and leather armour.
+     * Static so the 5e dialogs (separate class chain) can use it too.
+     *
+     * @param {RollDialog} dialog Dialog to apply the penalty to
+     * @param {object} options
+     * @param {boolean} options.ignoreMetal Metal armour does not repel the wind used (Chamon)
+     * @param {boolean} options.ignoreLeather Leather armour does not repel the wind used (Ghur)
+     * @param {string} options.field Field the penalty is applied to (5e uses SL)
+     */
+    static applySpellcasterArmour(dialog, {ignoreMetal = false, ignoreLeather = false, field = "slBonus"} = {})
+    {
+        if (!game.settings.get("wfrp4e", "homebrew").spellcasterArmourPenalties) return;
+
+        let locations = { head: 0, lArm: 0, rArm: 0, lLeg: 0, rLeg: 0, body: 0 };
+
+        for (let a of dialog.actor.itemTags["armour"].filter(i => i.isEquipped))
+        {
+            if ((a.system.isMetal && !ignoreMetal) || (a.system.isLeather && !ignoreLeather))
+            {
+                const currentAP = a.system.currentAP;
+                for (let loc in locations)
+                {
+                    locations[loc] += currentAP[loc] || 0;
+                }
+            }
+        }
+
+        let penalty = Math.max(...Object.values(locations));
+        if (penalty > 0)
+        {
+            dialog.fields[field] -= penalty;
+            dialog.tooltips.add(field, -penalty, game.i18n.localize("SHEET.SpellcasterArmourPenalties"));
+        }
+    }
+
     createBreakdown()
     {
         let breakdown = super.createBreakdown();

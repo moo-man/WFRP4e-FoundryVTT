@@ -1,5 +1,6 @@
 import CharacteristicDialog5e from "./characteristic-dialog5e";
 import SkillDialog5e from "./skill-dialog5e";
+import SkillDialog from "../skill-dialog";
 
 export default class CastDialog5e extends SkillDialog5e
 {
@@ -88,6 +89,7 @@ export default class CastDialog5e extends SkillDialog5e
     computeFields()
     {
         super.computeFields();
+        SkillDialog.applySpellcasterArmour(this, {ignoreMetal : this.spell.system.usesWind("chamon"), ignoreLeather : this.spell.system.usesWind("ghur"), field : "SL"});
     }
 
     _computeDefending(attacker) 

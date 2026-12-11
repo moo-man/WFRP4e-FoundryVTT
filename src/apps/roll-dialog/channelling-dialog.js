@@ -1,6 +1,5 @@
 import ChannelTest from "../../system/rolls/channel-test";
 import SkillDialog from "./skill-dialog";
-import { applySpellcasterArmourPenalty } from "./spellcaster-armour-penalty.js";
 
 export default class ChannellingDialog extends SkillDialog {
 
@@ -108,7 +107,8 @@ export default class ChannellingDialog extends SkillDialog {
 
     computeFields() {
         super.computeFields();
-        applySpellcasterArmourPenalty(this.actor, this.fields, this.tooltips);
+        let lores = this.spell.system.lore.value;
+        SkillDialog.applySpellcasterArmour(this, {ignoreMetal : lores.includes("metal"), ignoreLeather : lores.includes("beasts")});
     }
 
     _getSubmissionData()
