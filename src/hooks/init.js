@@ -436,6 +436,15 @@ export default function() {
 
 
 
+    game.settings.register("wfrp4e", "spellcasterArmourPenalties", {
+      name: "SETTINGS.SpellcasterArmourPenalties",
+      hint: "SETTINGS.SpellcasterArmourPenaltiesHint",
+      scope: "world",
+      config: true,
+      default: true,
+      type: Boolean
+    });
+
     game.settings.register("wfrp4e", "useWoMOvercast", {
       name: "SETTINGS.useWoMOvercast",
       hint: "SETTINGS.useWoMOvercastHint",

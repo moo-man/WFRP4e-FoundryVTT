@@ -105,6 +105,12 @@ export default class ChannellingDialog extends SkillDialog {
         return dialogData;
     }
 
+    computeFields() {
+        super.computeFields();
+        let lores = this.spell.system.lore.value;
+        SkillDialog.applySpellcasterArmour(this, {ignoreMetal : lores.includes("metal"), ignoreLeather : lores.includes("beasts")});
+    }
+
     _getSubmissionData()
     {
         let data = super._getSubmissionData();
