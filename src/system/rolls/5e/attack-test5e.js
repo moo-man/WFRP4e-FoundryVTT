@@ -8,6 +8,7 @@ export default class AttackTest5e extends SkillTest5e {
     if (!data) return
     this.testData.combatCriticals = true;
     this.testData.damage = data.damage;
+    this.testData.charging = data.charging;
   }
 
   async computeResult()
@@ -19,7 +20,7 @@ export default class AttackTest5e extends SkillTest5e {
   async computeDamage()
   {
     let damage = {base: {label: "Base", value: this.testData.damage}, SL: {label: "SL", value: this.result.SL}};
-    await this.runScripts("computeDamage", {damage})
+    await this.runScripts("computeDamage", {test: this, damage})
     this.result.damage = Object.values(damage).reduce((total, damage ) => total + damage.value, 0);
     this.result.damageBreakdown = damage;
   }

@@ -23,6 +23,15 @@ export default class SkillTest5e extends CharacteristicTest5e {
     return new this(...args);
   }
 
+  async runPreEffects() {
+    await super.runPreEffects();
+    await Promise.all(this.skill?.runScripts("preRollTest", { test: this}) || [])
+  }
+
+  async runPostEffects() {
+    await super.runPostEffects();
+    await Promise.all(this.skill?.runScripts("rollTest", { test: this}) || [])
+  }
   handleDispel()
   {
     let dispelTarget = game.messages.get(this.context.dispel)
@@ -37,6 +46,9 @@ export default class SkillTest5e extends CharacteristicTest5e {
 
   get skill()
   {
-    return new CONFIG.Item.documentClass(this.context.skill, { parent: this.actor })
+    if (this.context.skill)
+    {
+      return new CONFIG.Item.documentClass(this.context.skill, { parent: this.actor })
+    }
   }
 }

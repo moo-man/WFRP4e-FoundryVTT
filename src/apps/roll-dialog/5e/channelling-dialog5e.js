@@ -13,6 +13,11 @@ export default class ChannellingDialog5e extends SkillDialog5e
       return this.item;
     }
 
+    get wind()
+    {
+        return this.context.wind;
+    }
+
 
     static PARTS = {
         fields : {
@@ -30,11 +35,6 @@ export default class ChannellingDialog5e extends SkillDialog5e
             template : "templates/generic/form-footer.hbs"
         }
     };
-
-    static async setupFromSpell(spell, actor, context, options)
-    {
-      return this.setupData()
-    }
 
     static async setupData(wind, actor, context={}, options={})
     {
@@ -84,5 +84,11 @@ export default class ChannellingDialog5e extends SkillDialog5e
     _computeTargets(target)
     {
 
+    }
+
+    // Backwards compatibility for effects
+    get type() 
+    {
+        return "channelling";
     }
 }

@@ -66,6 +66,11 @@ export class WFRP5eTestMessageModel extends WFRPEffectMessageMixin(WarhammerTest
     }
       header.insertBefore(div, header.firstChild);
 
+      if (!this.canEdit && game.settings.get("wfrp4e", "hideTestData"))
+      {
+        html.querySelector(".comparison")?.remove();
+      }
+
       warhammer.utility.replacePopoutTokens(html);
     }
 

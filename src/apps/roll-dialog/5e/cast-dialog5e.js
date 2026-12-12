@@ -99,4 +99,10 @@ export default class CastDialog5e extends SkillDialog5e
     {
 
     }
+
+    
+    get type() 
+    {
+      return "cast";
+    }
 }

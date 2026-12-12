@@ -14,6 +14,20 @@ export default class CastTest5e extends OvercastableTest5e {
     return new this(...args);
   }
 
+
+  async runPreEffects() {
+    await super.runPreEffects();
+    await Promise.all(this.actor.runScripts("preRollCastTest", { test: this}))
+    await Promise.all(this.item.runScripts("preRollCastTest", { test: this}))
+  }
+
+  async runPostEffects() {
+    await super.runPostEffects();
+    await Promise.all(this.actor.runScripts("rollCastTest", { test: this}))
+    await Promise.all(this.item.runScripts("rollCastTest", { test: this}))
+    Hooks.call("wfrp4e:rollCastTest", this)
+  }
+
     
   initializeResult()
   {
@@ -104,9 +118,9 @@ export default class CastTest5e extends OvercastableTest5e {
     if (this.result.critical && this.result.criticalCastChoice == "criticalDamage")
     {
       this.result.tables.critical = {
-        label : "Critical",
-        class : "critical-roll",
-        modifier : this.result.critModifier || 0,
+        label: "Critical",
+        class: "critical-roll",
+        modifier: this.result.critModifier || 0,
         key: `crit${this.result.hitloc.result}`
       }
     }
@@ -114,9 +128,10 @@ export default class CastTest5e extends OvercastableTest5e {
     if (this.result.miscast == "minor")
     {
       this.result.tables.miscast = {
-        label : game.i18n.localize("ROLL.MinorMis"),
-        class : "fumble-roll",
-        key : "minormis"
+        label: game.i18n.localize("ROLL.MinorMis"),
+        class: "fumble-roll",
+        key: "minormis",
+        modifier: 0
       }
     }
   }

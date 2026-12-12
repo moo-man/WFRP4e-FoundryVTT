@@ -34,6 +34,25 @@ WFRP5E.criticalCastOptions = {
 }
 
 WFRP5E.systemEffects = {
+    aim: {
+        name: "NAME.Aiming",
+        img: "icons/svg/target.svg",
+        statuses: ["aim"],
+        system: {
+            scriptData: [
+                {
+                    label: "Bonus on next Ranged Attack",
+                    trigger: "dialog",
+                    script: `args.fields.SL++`,
+                    options: {
+                            hideScript: `return !args.item?.system.isRanged;`,
+                            activateScript: `return args.item?.system.isRanged;`,
+                            submissionScript: "this.effect.delete()"
+                    }
+                },
+            ]
+        }
+    },
     momentum: {
         name: "NAME.Momentum",
         img: "systems/wfrp4e/icons/conditions/momentum.png",
@@ -58,24 +77,24 @@ WFRP5E.systemEffects = {
                 {
                     label: "Take Damage",
                     trigger: "takeDamage",
-                    script: `if (args.totalWoundLoss) this.actor.update({"system.status.momentum" : false});`
+                    script: `if (args.totalWoundLoss) this.actor.update({"system.status.momentum" : false}, {fromDamage: args.opposedTest});`
                 },
                 {
                     label: "Failed Test Attacking",
                     trigger: "opposedAttacker",
-                    script: `if (args.opposedTest.result.winner == "defender" && args.attackerTest.item?.system.isMelee) this.actor.update({"system.status.momentum" : false});`
+                    script: `if (args.opposedTest.result.winner == "defender" && args.attackerTest.item?.system.isMelee) this.actor.update({"system.status.momentum" : false}, {fromFailedAttack: args.attackerTest});`
                 },
                 {
                     label: "Failed Test Defending",
                     trigger: "opposedDefender",
-                    script: `if (args.opposedTest.result.winner == "attacker" && args.defenderTest.item?.system.isMelee) this.actor.update({"system.status.momentum" : false});`
+                    script: `if (args.opposedTest.result.winner == "attacker" && args.defenderTest.item?.system.isMelee) this.actor.update({"system.status.momentum" : false}, {fromFailedDefense: args.defenderTest});`
                 },
                 {
                     label: "Gain Condition",
                     trigger: "updateDocument",
-                    script: `if (args.type == "effect" && args.options.action == "create" && args.document.isCondition)
+                    script: `if (args.type == "effect" && (args.options.action == "create" || (args.options.action == "update" && args.data.system.condition.value)) && args.document.isCondition)
                         {
-                            this.actor.update({"system.status.momentum" : false});
+                            this.actor.update({"system.status.momentum" : false}, {fromCondition: true});
                         }
                         `
                 }
@@ -808,7 +827,7 @@ WFRP5E.PrepareSystemItems = function() {
                     label : "Ignore AP",
                     trigger : "preTakeDamage",
                     script : `
-                        if (args.armour[this.item.id])
+                        if (args.armour[this.item.id] && !args.armour[this.item.id].ignored)
                         {
                             args.armour[this.item.id].ignored = args.sourceTest.result.hitloc.roll % 2 == 0; // Ignore if even hit location
                             args.armour[this.item.id].tooltip = this.effect.name;
@@ -828,7 +847,7 @@ WFRP5E.PrepareSystemItems = function() {
                     label : "Ignore AP",
                     trigger : "preTakeDamage",
                     script : `
-                        if (args.armour[this.item.id] && args.weaponProperties.qualities?.impale && args.sourceTest.result.critical)
+                        if (args.armour[this.item.id] && args.weaponProperties.qualities?.impale && args.sourceTest.result.critical && !args.armour[this.item.id].ignored)
                         {
                             args.armour[this.item.id].ignored = true;
                             args.armour[this.item.id].tooltip = this.effect.name;

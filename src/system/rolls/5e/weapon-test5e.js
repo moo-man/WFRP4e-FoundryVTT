@@ -21,6 +21,20 @@ export default class WeaponTest5e extends AttackTest5e {
     return new this(...args);
   }
 
+  async runPreEffects() {
+    await super.runPreEffects();
+    await Promise.all(this.actor.runScripts("preRollWeaponTest", { test: this}))
+    await Promise.all(this.item.runScripts("preRollWeaponTest", { test: this}))
+  }
+
+  async runPostEffects() {
+    await super.runPostEffects();
+    await Promise.all(this.actor.runScripts("rollWeaponTest", { test: this}))
+    await Promise.all(this.item.runScripts("rollWeaponTest", { test: this}))
+    Hooks.call("wfrp4e:rollWeaponTest", this)
+  }
+
+
   async postTest() {
     await super.postTest()
 
@@ -73,5 +87,9 @@ export default class WeaponTest5e extends AttackTest5e {
       return new CONFIG.Item.documentClass(this.context.itemData, { parent: actor });
     else
       return actor.items.get(this.context.item);
+  }
+
+  get weapon() {
+    return this.item
   }
 }

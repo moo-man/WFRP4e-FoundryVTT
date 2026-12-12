@@ -1499,6 +1499,7 @@
     "NAME.Amphibious" : "Amphibious",
     "NAME.Flight" : "Flight",
     "NAME.Momentum" : "Momentum",
+    "NAME.Aiming" : "Aiming",
 
     "SPEC.Any": "Any",
     "SPEC.Basic" : "Basic",

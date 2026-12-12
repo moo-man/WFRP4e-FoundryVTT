@@ -112,19 +112,19 @@ export default class AttackDialog5e extends SkillDialog5e
         
         if (this.fields.range == "extreme")
         {
-            this.addModifier({key: "range", value: -2, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Extreme") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
+            this.addModifier({key: "range", value: this.item.system.range.bands.extreme.modifier, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Extreme") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
         }
         else if (this.fields.range == "long")
         {
-            this.addModifier({key: "range", value: -1, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Long") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
+            this.addModifier({key: "range", value: this.item.system.range.bands.long.modifier, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Long") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
         }
         else if (this.fields.range == "short")
         {
-            this.addModifier({key: "range", value: 1, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Short") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
+            this.addModifier({key: "range", value: this.item.system.range.bands.short.modifier, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Short") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
         }
         else if (this.fields.range == "pb")
         {
-            this.addModifier({key: "range", value: 2, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.PointBlank") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
+            this.addModifier({key: "range", value: this.item.system.range.bands.pb.modifier, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.PointBlank") + (this.context.distance ? ` (${this.context.distance} yds)` : "")});
         }
 
         super.computeModifiers();
@@ -135,7 +135,7 @@ export default class AttackDialog5e extends SkillDialog5e
         super._computeDefending(attacker);
         if (this.item.system.isMelee && attacker.test.item?.system.isMelee && this.item.system.reachNum > attacker.test.item.system.reachNum)
         {
-          this.addModifier({key: "size", value: 1, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Shorter")});
+          this.addModifier({key: "reach", value: 1, field: "SL", label: game.i18n.localize("5e.Dialog.Modifier.Shorter")});
         }
     }
 

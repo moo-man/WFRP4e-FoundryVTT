@@ -16,4 +16,8 @@ export default class TraitTest5e extends AttackTest5e {
   {
     return new this(...args);
   }
+
+  get trait() {
+    return this.item
+  }
 }
