@@ -1,5 +1,6 @@
 import CharacteristicDialog5e from "./characteristic-dialog5e";
 import SkillDialog5e from "./skill-dialog5e";
+import SkillDialog from "../skill-dialog";
 
 export default class ChannellingDialog5e extends SkillDialog5e
 {
@@ -74,6 +75,7 @@ export default class ChannellingDialog5e extends SkillDialog5e
     computeFields()
     {
         super.computeFields();
+        SkillDialog.applySpellcasterArmour(this, {ignoreMetal : this.context.wind == "chamon", ignoreLeather : this.context.wind == "ghur", field : "SL"});
     }
 
     _computeDefending(attacker) 
