@@ -318,7 +318,7 @@ export default class TestWFRP5e extends WarhammerTestBase {
     {
       description = game.i18n.localize("ROLL.ImpressiveFailure")
     }
-    else if (this.result.SL >= -5)
+    else if (this.result.SL <= -5)
     {
       description = game.i18n.localize("ROLL.AstoundingFailure")
     }
@@ -814,6 +814,27 @@ export default class TestWFRP5e extends WarhammerTestBase {
       }
 
       return {test : testBreakdown};
+    }
+    catch(e)
+    {
+      console.error(`Error generating formatted breakdown: ${e}`, this);
+    }
+  }
+
+  
+  formatDamageBreakdown()
+  {
+    try {
+
+      let damageBreakdown = "";
+
+      damageBreakdown += `<p><strong>${this.result.damageBreakdown.base.label}</strong>: ${this.result.damageBreakdown.base.value}</p>`;
+
+      Object.keys(this.result.damageBreakdown).filter(i => i != "base").forEach(i => {
+        damageBreakdown += `<p><strong>${this.result.damageBreakdown[i].label}</strong>: ${this.result.damageBreakdown[i].value}</p>`;
+      });
+
+      return damageBreakdown;
     }
     catch(e)
     {

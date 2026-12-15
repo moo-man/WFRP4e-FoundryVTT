@@ -52,6 +52,11 @@ export default class SkillDialog5e extends CharacteristicDialog5e {
         
         context.messageTemplate = "systems/wfrp4e/templates/chat/roll/5e/characteristic-test.hbs";
 
+        if (skill.name == game.i18n.localize("NAME.Dodge"))    
+        {
+            dialogData.context.dodge = true;
+        }
+
         dialogData.data.item = context.item;
         dialogData.data.skill = skill;
         dialogData.fields.characteristic = characteristic;

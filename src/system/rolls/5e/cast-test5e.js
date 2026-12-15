@@ -28,6 +28,12 @@ export default class CastTest5e extends OvercastableTest5e {
     Hooks.call("wfrp4e:rollCastTest", this)
   }
 
+  async roll() {
+    // The casting test shouldn't have targets, so save them and pass them to the spell use message
+    this.context._targets = this.context.targets;
+    this.context.targets = [];
+    return super.roll();
+  }
     
   initializeResult()
   {
@@ -41,7 +47,6 @@ export default class CastTest5e extends OvercastableTest5e {
     this.computeDispel();
     await super.computeResult();
     await this.computeSpellResult()
-    this.computeOvercasts();
   }
 
   async computeSpellResult()
@@ -60,6 +65,7 @@ export default class CastTest5e extends OvercastableTest5e {
     this.result.miscast = (this.result.critical || this.result.fumble) ? "minor" : null;
     if (this.result.castSuccess)
     {
+      this.computeOvercasts();
       this._handleCastSuccess();
     }
     else 
@@ -70,7 +76,25 @@ export default class CastTest5e extends OvercastableTest5e {
 
   async computeDamage()
   {
-    this.result.damage = this.result.overcasts.options.damage.initial;
+    let damage = {base: {label: "Base", value: this.result.overcasts.options.damage.initial}};
+
+    if (this.result.overcasts.options.damage.value > this.result.overcasts.options.damage.initial)
+    {
+      damage.overcasts = {label: "Overcasts", value: this.result.overcasts.options.damage.value - this.result.overcasts.options.damage.initial};
+    }
+
+    if (this.item.system.damage.dice)
+    {
+      if (!this.testData.damageDiceResult)
+      {
+        this.testData.damageDiceResult = (await new Roll(this.item.system.damage.dice).roll()).total;
+      }
+      damage.dice = {label: `Dice (${this.item.system.damage.dice})`, value: this.testData.damageDiceResult};
+    }
+
+    await this.runScripts("computeDamage", {test: this, damage});
+    this.result.damage = Object.values(damage).reduce((total, damage ) => total + damage.value, 0);
+    this.result.damageBreakdown = damage;
   }
 
   async computeDispel()

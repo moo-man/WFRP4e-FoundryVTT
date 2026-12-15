@@ -36,32 +36,36 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
                 options.fields = {difficulty : avoidTest.difficulty}
                 test = await this.actor.setupCharacteristic(avoidTest.characteristic, options)
             }
+        }
+        else if (avoidTest.value == "item")
+        {
+            test = this.item.system.getTestModel().setup(this.actor, this.parent.item, {skipTargets: true});
+        }
 
-            await test.roll();
+        await test.roll();
 
-            if (!avoidTest.reversed)
+        if (!avoidTest.reversed)
+        {
+            // If the avoid test is marked as opposed, it has to win, not just succeed
+            if (avoidTest.opposed && this.sourceTest)
             {
-                // If the avoid test is marked as opposed, it has to win, not just succeed
-                if (avoidTest.opposed && this.sourceTest)
-                {
-                    return parseInt(test.result.SL) > parseInt(this.sourceTest.result?.SL);
-                }
-                else 
-                {
-                    return test.succeeded;
-                }
+                return parseInt(test.result.SL) > parseInt(this.sourceTest.result?.SL);
             }
-            else  // Reversed - Failure removes the effect
+            else 
             {
-                // If the avoid test is marked as opposed, it has to win, not just succeed
-                if (avoidTest.opposed && this.sourceTest)
-                {
-                    return parseInt(test.result.SL) < parseInt(this.sourceTest.result?.SL);
-                }
-                else 
-                {
-                    return !test.succeeded;
-                }
+                return test.succeeded;
+            }
+        }
+        else  // Reversed - Failure removes the effect
+        {
+            // If the avoid test is marked as opposed, it has to win, not just succeed
+            if (avoidTest.opposed && this.sourceTest)
+            {
+                return parseInt(test.result.SL) < parseInt(this.sourceTest.result?.SL);
+            }
+            else 
+            {
+                return !test.succeeded;
             }
         }
     }
@@ -78,7 +82,7 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
         // An applied targeted aura should stay as an aura type, but it is no longer targeted
         if (effect.system.transferData.type == "aura" && test)
         {
-            effect.system.transferData.area.radius = effect.system.transferData.area.radius || test.result.overcast.usage.target.current?.toString();
+            effect.system.transferData.area.radius = effect.system.transferData.area.radius || (test.e5 ? test.result.overcasts.options.target.value.toString() : test.result.overcast.usage.target.current?.toString())
         }
 
         if (this.item?.type == "spell")

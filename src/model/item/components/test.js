@@ -31,6 +31,11 @@ static LOCALIZATION_PREFIXES = ["WH.Components.Test"];
             context.appendTitle = ` – ${item.name}`;
         }
 
+        if (type == "target")
+        {
+            context.skipTargets = true;
+        }
+
         let test;
         let data = this[type];
         if (data.difficulty)

@@ -21,9 +21,9 @@ const WFRPEffectMessageMixin = (cls) => class extends cls
     let test = this.test;
     let item = this.item;
     let radius;
-    if (test?.result.overcast?.usage.target)
+    if (test?.result.overcast?.usage.target || test.result.overcasts.options.targets?.value)
     {
-      radius = test.result.overcast.usage.target.current;
+      radius = test.e5 ? test.result.overcasts.options.targets.value : test.result.overcast.usage.target.current;
 
       if (test.spell)
       {

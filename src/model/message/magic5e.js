@@ -243,7 +243,8 @@ export class MagicUseMessageModel5e extends WFRPEffectMessageMixin(WarhammerMess
       let damage = item.system.Damage;
 
       return { // If damage exists, add SL (if any), otherwise, stick with 0
-        damage: test?.result.damage?.value || damage || 0,
+        damage: test?.result.damage || damage || 0,
+        damageBreakdown: test?.formatDamageBreakdown(),
         range,
         duration,
         targets,
