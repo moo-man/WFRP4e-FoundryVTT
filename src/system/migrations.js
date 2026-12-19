@@ -47,7 +47,7 @@ export default class Migration {
         let updateData = Migration.migrateItemData(i);
         if (!foundry.utils.isEmpty(updateData)) {
           console.log(`Migrating Item document ${i.name}`);
-          await i.update(updateData, { enforceTypes: false });
+          await i.update(updateData, { enforceTypes: false, diff: false });
         }
         let loreIds = this._loreEffectIds(i);
         if (loreIds.length)
@@ -79,7 +79,7 @@ export default class Migration {
         let updateData = Migration.migrateActorData(a);
         if (!foundry.utils.isEmpty(updateData)) {
           console.log(`Migrating Actor document ${a.name}`);
-          await a.update(updateData, { enforceTypes: false });
+          await a.update(updateData, { enforceTypes: false, diff: false });
         }
         let loreIds = this._loreEffectIds(a);
         if (loreIds.length)
@@ -152,7 +152,7 @@ export default class Migration {
 
         // Save the entry, if data was changed
         if (foundry.utils.isEmpty(updateData)) continue;
-        await doc.update(updateData);
+        await doc.update(updateData, {diff: false});
         console.log(`Migrated ${document} document ${doc.name} in Compendium ${pack.collection}`);
       }
 
@@ -445,6 +445,57 @@ export default class Migration {
       return updateData;
     };
 
+    
+    static migrateTraitData(item) {
+      let updateData = {};
+
+      if (item.system.rollable?.value)
+      {
+        updateData["system.rollable.value"] = false;
+
+        updateData["system.test"] = {
+          self: {
+            characteristic:  item.system.rollable.rollCharacteristic,
+            skill: item.system.rollable.skill,
+            difficulty: item.system.rollable.defaultDifficulty
+        },
+          target: {}
+        }
+
+        if (item.system.rollable.damage)
+        {
+          updateData["system.rollable.damage"] = false;
+
+          let attack = {damage: {}};
+          attack.type = item.system.rollable.attackType;
+          if (isNaN(item.system.specification.value))
+          {
+            attack.damage.value = null;
+            if (item.system.specification.value == "#")
+            {
+              updateData["system.specification.value"] = "";
+            }
+          }
+          else 
+          {
+            attack.damage.value = item.system.specification.value;
+            updateData["system.specification.value"] = "";
+          }
+          if (item.system.rollable.SL)
+            attack.damage.SL = true;
+          if (item.system.rollable.bonusCharacteristic)
+            attack.damage.characteristic = item.system.rollable.bonusCharacteristic;
+          if (item.system.rollable.dice)
+            attack.damage.dice = item.system.rollable.dice;
+
+          updateData["system.attack"] = attack;
+        }
+      }
+
+      return updateData;
+    };
+
+
     static migrateProperties(item)
     {
       let updateData = {};
@@ -484,6 +535,11 @@ export default class Migration {
     if (item.type == "ammunition")
     {
       updateData = Migration.migrateAmmoData(item)
+    }
+
+    if (item.type == "trait")
+    {
+      updateData = Migration.migrateTraitData(item);
     }
     
     if (item.type == "spell")

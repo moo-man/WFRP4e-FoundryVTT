@@ -1,8 +1,3 @@
-import TestWFRP from "../../system/rolls/test-wfrp4e.js";
-import WFRP_Utility from "../../system/utility-wfrp4e.js";
-import ItemWFRP4e from "../../documents/item.js";
-import { MagicUseMessageModel } from "./magic.js";
-
 const WFRPEffectMessageMixin = (cls) => class extends cls 
 {
     static get actions() 
@@ -26,9 +21,9 @@ const WFRPEffectMessageMixin = (cls) => class extends cls
     let test = this.test;
     let item = this.item;
     let radius;
-    if (test?.result.overcast?.usage.target)
+    if (test?.result.overcast?.usage.target || test.result.overcasts.options.targets?.value)
     {
-      radius = test.result.overcast.usage.target.current;
+      radius = test.e5 ? test.result.overcasts.options.targets.value : test.result.overcast.usage.target.current;
 
       if (test.spell)
       {

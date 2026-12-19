@@ -3,6 +3,7 @@ import WFRP_Audio from "../../system/audio-wfrp4e";
 import ActiveEffectWFRP4e from "../../system/effect-wfrp4e";
 import WFRP_Utility from "../../system/utility-wfrp4e";
 import { OvercastItemModel } from "./components/overcast";
+import TestDataModel from "./components/test";
 let fields = foundry.data.fields;
 
 export class SpellModel extends OvercastItemModel {
@@ -19,14 +20,17 @@ export class SpellModel extends OvercastItemModel {
         schema.range = new fields.SchemaField({
             value: new fields.StringField(),
             vortex: new fields.BooleanField(),
+            maximum: new fields.BooleanField()
         });
         schema.target = new fields.SchemaField({
             value: new fields.StringField(),
             aoe: new fields.BooleanField(),
+            maximum: new fields.BooleanField()
         });
         schema.duration = new fields.SchemaField({
             value: new fields.StringField(),
             extendable: new fields.BooleanField(),
+            maximum: new fields.BooleanField()
         });
         schema.damage = new fields.SchemaField({
             dice: new fields.StringField(),
@@ -57,6 +61,8 @@ export class SpellModel extends OvercastItemModel {
         schema.wind = new fields.SchemaField({
             value: new fields.StringField(),
         });
+        schema.test = new fields.EmbeddedDataField(TestDataModel, {noSelf: true});
+
         return schema;
     }
 
@@ -171,6 +177,11 @@ export class SpellModel extends OvercastItemModel {
       return true;
     }
 
+    get primaryLore()
+    {
+      return this.lore.value[0];
+    }
+
     get ingredient() {
         if (this.currentIng.value)
           return this.parent.actor?.items.get(this.currentIng.value)
@@ -251,6 +262,29 @@ export class SpellModel extends OvercastItemModel {
         }
     }
 
+    usesWind(wind)
+    {
+      return this.lore.value.map(i => {
+        if (game.wfrp4e.config.loreWind[i])
+        {
+          return game.wfrp4e.config.loreWind[i];
+        }
+        else // If no wind associated with lore, jsut match lore
+        {
+          return i;
+        }
+        
+      }).includes(wind);
+    }
+    
+    hasLore(lore)
+    {
+      if (!(lore instanceof Array))
+      {
+        lore = [lore];
+      }
+      return this.lore.value.some(l => lore.includes(l));
+    }
 
     getSkillToUse(actor) 
     {
@@ -273,7 +307,7 @@ export class SpellModel extends OvercastItemModel {
     {
       if (this.lore.value.length > 1)
       {
-        return super.getOtherEffects().concat(this.lore.effects?.[this.lore.chosen || this.lore.value[0]] || [])
+        return super.getOtherEffects().concat(this.lore.effects?.[this.lore.chosen || this.primaryLore] || [])
       }
       else 
       {
@@ -344,13 +378,38 @@ export class SpellModel extends OvercastItemModel {
 
 
     /** @inheritdoc */
-    static migrateData(source) 
+    static migrateData(data) 
     {
-      super.migrateData(source);
-      if (typeof source.lore.value == "string")
+      super.migrateData(data);
+      if (typeof data.lore.value == "string")
       {
-        source.lore.value = [source.lore.value];
+        data.lore.value = [data.lore.value];
       }
+      return data;
     }
+
+    async toEmbed(config, options={})
+    {
+        let content = `<h4 ${config.noToc ? "data-no-toc='true'" : ""}>@UUID[${this.parent.uuid}]{${this.parent.name}}</h4>`
+        let target = this.target.value;
+        if (this.target.aoe)
+        {
+          target = `AoE (${target})`;
+        }
+        content += `<div style="display:flex; margin: 0px;">
+                      <div style="width: 10rem; margin: 0px;"><strong>CN:</strong> ${this.cn.value}</div>
+                      <div style="margin: 0px;"><strong>Range:</strong> ${this.range.value}</div>
+                    </div>`;
+        content += `<div style="display:flex; margin: 0px;">
+                      <div style="width: 10rem; margin: 0px;"><strong>Target:</strong> ${target}</div>
+                      <div style="margin: 0px;"><strong>Duration:</strong> ${this.duration.value}</div>
+                    </div>`;
+        content += this._source.description.value; // Don't want to include the added lore text
+        
+        let div = document.createElement("div");
+        div.style = config.style;
+        div.innerHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(content, {relativeTo : this.parent, async: true, secrets : options.secrets});
+        return div;
+    }  
 
 }

@@ -12,7 +12,6 @@ import NameGenWfrp from "./apps/name-gen.js";
 import StatBlockParser from "./apps/stat-parser.js";
 import BrowserWfrp4e from "./apps/wfrp-browser.js";
 import WFRP_Audio from "./system/audio-wfrp4e.js";
-import WFRP4E from "./system/config-wfrp4e.js"
 import WFRP_Tables from "./system/tables-wfrp4e.js";
 import WFRP_Utility from "./system/utility-wfrp4e.js";
 import ActorSettings from "./apps/actor-settings.js";
@@ -106,6 +105,20 @@ import { PsychMessageModel } from "./model/message/psych.js";
 import {NODE_ENV} from 'process.env';
 import EndeavourJournalSheet from "./sheets/journal/endeavour.js";
 import { MagicUseMessageModel } from "./model/message/magic.js";
+import { WFRP5eTestMessageModel } from "./model/message/test5e.js";
+import CharacteristicTest5e from "./system/rolls/5e/characteristic-test5e.js";
+import TestWFRP5e from "./system/rolls/5e/test-wfrp5e.js";
+import SkillTest5e from "./system/rolls/5e/skill-test5e.js";
+import WeaponTest5e from "./system/rolls/5e/weapon-test5e.js";
+import CastTest5e from "./system/rolls/5e/cast-test5e.js";
+import ChannellingTest5e from "./system/rolls/5e/channelling-test5e.js";
+import PrayerTest5e from "./system/rolls/5e/prayer-test5e.js";
+import TraitTest5e from "./system/rolls/5e/trait-test5e.js";
+import { MagicUseMessageModel5e } from "./model/message/magic5e.js";
+import WFRP4E from "./system/config-wfrp4e.js";
+import { CareerPathModel } from "./model/item/careerPath.js";
+import CareerPathSheet from "./sheets/item/career-path-sheet.js";
+import { ItemUseModel5e } from "./model/message/item-use.js";
 
 /* -------------------------------------------- */
 /*  Foundry VTT Initialization                  */
@@ -132,6 +145,7 @@ Hooks.once("init", function () {
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", AmmunitionSheet, { types: ["ammunition"], makeDefault: true });
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", ArmourSheet, { types: ["armour"], makeDefault: true });
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", CareerSheet, { types: ["career"], makeDefault: true });
+  DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", CareerPathSheet, { types: ["careerPath"], makeDefault: true });
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", CargoSheet, { types: ["cargo"], makeDefault: true });
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", ContainerSheet, { types: ["container"], makeDefault: true });
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", CriticalSheet, { types: ["critical"], makeDefault: true });
@@ -152,41 +166,43 @@ Hooks.once("init", function () {
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", VehicleTestSheet, { types: ["vehicleTest"], makeDefault: true });
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", WeaponSheet, { types: ["weapon"], makeDefault: true });
   DocumentSheetConfig.registerSheet(itemClass, "wfrp4e", TemplateSheet, { types: ["template"], makeDefault: true });
-  DocumentSheetConfig.registerSheet(ActiveEffect, "wfrp4e", WFRP4eActiveEffectConfig, {makeDefault :true})
+  DocumentSheetConfig.registerSheet(ActiveEffect, "wfrp4e", WFRP4eActiveEffectConfig, {makeDefault :true});
 
-  DocumentSheetConfig.registerSheet(CONFIG.JournalEntryPage.documentClass, "wfrp4e", EndeavourJournalSheet, {label : "Endeavour Journal Page"}) 
+  DocumentSheetConfig.registerSheet(CONFIG.JournalEntryPage.documentClass, "wfrp4e", EndeavourJournalSheet, {label : "Endeavour Journal Page"});
 
   CONFIG.Actor.dataModels["character"] = CharacterModel;
   CONFIG.Actor.dataModels["npc"] = NPCModel;
   CONFIG.Actor.dataModels["creature"] = CreatureModel;
   CONFIG.Actor.dataModels["vehicle"] = VehicleModel;
 
-  CONFIG.Item.dataModels["ammunition"] = AmmunitionModel
-  CONFIG.Item.dataModels["armour"] = ArmourModel
-  CONFIG.Item.dataModels["career"] = CareerModel
-  CONFIG.Item.dataModels["container"] = ContainerModel
-  CONFIG.Item.dataModels["critical"] = CriticalModel
-  CONFIG.Item.dataModels["disease"] = DiseaseModel
-  CONFIG.Item.dataModels["injury"] = InjuryModel
-  CONFIG.Item.dataModels["money"] = MoneyModel
-  CONFIG.Item.dataModels["mutation"] = MutationModel
-  CONFIG.Item.dataModels["prayer"] = PrayerModel
-  CONFIG.Item.dataModels["psychology"] = PsychologyModel
-  CONFIG.Item.dataModels["talent"] = TalentModel
-  CONFIG.Item.dataModels["trapping"] = TrappingModel
-  CONFIG.Item.dataModels["skill"] = SkillModel
-  CONFIG.Item.dataModels["spell"] = SpellModel
-  CONFIG.Item.dataModels["trait"] = TraitModel
-  CONFIG.Item.dataModels["weapon"] = WeaponModel
-  CONFIG.Item.dataModels["vehicleMod"] = VehicleModModel
-  CONFIG.Item.dataModels["vehicleTest"] = VehicleTestModel
-  CONFIG.Item.dataModels["vehicleRole"] = VehicleRoleModel
-  CONFIG.Item.dataModels["extendedTest"] = ExtendedTestModel
-  CONFIG.Item.dataModels["cargo"] = CargoModel
-  CONFIG.Item.dataModels["template"] = TemplateModel
+  CONFIG.Item.dataModels["ammunition"] = AmmunitionModel;
+  CONFIG.Item.dataModels["armour"] = ArmourModel;
+  CONFIG.Item.dataModels["career"] = CareerModel;
+  CONFIG.Item.dataModels["careerPath"] = CareerPathModel;
+  CONFIG.Item.dataModels["container"] = ContainerModel;
+  CONFIG.Item.dataModels["critical"] = CriticalModel;
+  CONFIG.Item.dataModels["disease"] = DiseaseModel;
+  CONFIG.Item.dataModels["injury"] = InjuryModel;
+  CONFIG.Item.dataModels["money"] = MoneyModel;
+  CONFIG.Item.dataModels["mutation"] = MutationModel;
+  CONFIG.Item.dataModels["prayer"] = PrayerModel;
+  CONFIG.Item.dataModels["psychology"] = PsychologyModel;
+  CONFIG.Item.dataModels["talent"] = TalentModel;
+  CONFIG.Item.dataModels["trapping"] = TrappingModel;
+  CONFIG.Item.dataModels["skill"] = SkillModel;
+  CONFIG.Item.dataModels["spell"] = SpellModel;
+  CONFIG.Item.dataModels["trait"] = TraitModel;
+  CONFIG.Item.dataModels["weapon"] = WeaponModel;
+  CONFIG.Item.dataModels["vehicleMod"] = VehicleModModel;
+  CONFIG.Item.dataModels["vehicleTest"] = VehicleTestModel;
+  CONFIG.Item.dataModels["vehicleRole"] = VehicleRoleModel;
+  CONFIG.Item.dataModels["extendedTest"] = ExtendedTestModel;
+  CONFIG.Item.dataModels["cargo"] = CargoModel;
+  CONFIG.Item.dataModels["template"] = TemplateModel;
 
   CONFIG.ActiveEffect.dataModels["base"] = WFRP4eActiveEffectModel
   CONFIG.ChatMessage.dataModels["test"] = WFRPTestMessageModel;
+  CONFIG.ChatMessage.dataModels["test5e"] = WFRP5eTestMessageModel;
   CONFIG.ChatMessage.dataModels["handler"] = OpposedHandlerMessage;
   CONFIG.ChatMessage.dataModels["opposed"] = OpposedTestMessage;
   CONFIG.ChatMessage.dataModels["item"] = PostedItemMessageModel;
@@ -196,6 +212,8 @@ Hooks.once("init", function () {
   CONFIG.ChatMessage.dataModels["corruption"] = CorruptionMessageModel;
   CONFIG.ChatMessage.dataModels["psych"] = PsychMessageModel;
   CONFIG.ChatMessage.dataModels["magic"] = MagicUseMessageModel;
+  CONFIG.ChatMessage.dataModels["magic5e"] = MagicUseMessageModel5e;
+  CONFIG.ChatMessage.dataModels["item-use"] = ItemUseModel5e;
 
   game.wfrp4e = {
     apps: {
@@ -229,6 +247,16 @@ Hooks.once("init", function () {
       PrayerTest,
       TraitTest
     },
+    rolls5e : {
+      TestWFRP5e,
+      CharacteristicTest5e,
+      SkillTest5e,
+      WeaponTest5e,
+      CastTest5e,
+      ChannellingTest5e,
+      PrayerTest5e,
+      TraitTest5e
+    },
     utility: WFRP_Utility,
     tables: WFRP_Tables,
     config: WFRP4E,
@@ -252,13 +280,13 @@ Hooks.once("init", function () {
 
   CONFIG.calendar = calendar();
 
-  CONFIG.cursors.default = "systems/wfrp4e/ui/cursors/normal.png"
-  CONFIG.cursors["default-down"] = "systems/wfrp4e/ui/cursors/normal.png"
-  CONFIG.cursors.pointer = "systems/wfrp4e/ui/cursors/active.png"
-  CONFIG.cursors["pointer-down"] = "systems/wfrp4e/ui/cursors/active.png"
+  CONFIG.cursors.default = "systems/wfrp4e/ui/cursors/normal.png";
+  CONFIG.cursors["default-down"] = "systems/wfrp4e/ui/cursors/normal.png";
+  CONFIG.cursors.pointer = "systems/wfrp4e/ui/cursors/active.png";
+  CONFIG.cursors["pointer-down"] = "systems/wfrp4e/ui/cursors/active.png";
 
-  warhammer.utility.registerPremiumModuleInitialization()
+  warhammer.utility.registerPremiumModuleInitialization();
 });
 
-registerHooks()
+registerHooks();
 loadScripts();

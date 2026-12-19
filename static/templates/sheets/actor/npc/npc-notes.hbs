@@ -31,18 +31,22 @@
     </div>
 
     {{#if (isGM)}}
-    <div class="editor-section">
-        <div class="header">{{localize "GM Notes"}}</div>
-        {{formInput fields.details.fields.gmnotes.fields.value value=source.system.details.gmnotes.value
-        enriched=enriched.system.details.gmnotes.value toggled=true}}
-    </div>
+        <div class="editor-section">
+            <div class="header" data-action="toggleCollapse">{{localize "GM Notes"}}</div>
+            <div class="{{#if source.system.details.gmnotes.value}}collapsible{{else}}collapsed collapsible{{/if}}">
+                {{formInput fields.details.fields.gmnotes.fields.value value=source.system.details.gmnotes.value enriched=enriched.system.details.gmnotes.value toggled=true}}
+            </div>
+        </div>
     {{/if}}
 
     <div class="editor-section">
-        <div class="header">{{localize "Biography"}}</div>
-        {{formInput fields.details.fields.biography.fields.value value=source.system.details.biography.value
-        enriched=enriched.system.details.biography.value toggled=true}}
+        <div class="header" data-action="toggleCollapse">{{localize "Biography"}}</div>
+        <div class="{{#if source.system.details.biography.value}}collapsible{{else}}collapsed collapsible{{/if}}">
+            {{formInput fields.details.fields.biography.fields.value value=source.system.details.biography.value enriched=enriched.system.details.biography.value toggled=true}}
+        </div>
     </div>
+
+
 
     {{#if items.template.length}}
     <div class="sheet-list condensed">

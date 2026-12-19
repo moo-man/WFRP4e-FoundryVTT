@@ -1,4 +1,5 @@
 import { LocationalItemModel } from "./components/locational";
+import TestDataModel from "./components/test";
 let fields = foundry.data.fields;
 
 export class CriticalModel extends LocationalItemModel {
@@ -13,7 +14,10 @@ export class CriticalModel extends LocationalItemModel {
 
         schema.modifier = new fields.SchemaField({
             value: new fields.StringField(),
-        })
+        });
+
+        schema.test = new fields.EmbeddedDataField(TestDataModel, {noSelf: true});
+
         return schema;
     }
 

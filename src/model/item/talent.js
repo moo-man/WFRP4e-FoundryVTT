@@ -1,4 +1,6 @@
 import { BaseItemModel } from "./components/base";
+import SpendModel from "./components/spend";
+import TestDataModel from "./components/test";
 let fields = foundry.data.fields;
 
 
@@ -6,14 +8,16 @@ export class TalentModel extends BaseItemModel {
     static LOCALIZATION_PREFIXES = ["WH.Models.talent"];
     static defineSchema() {
         let schema = super.defineSchema();
+        schema.spend = new fields.EmbeddedDataField(SpendModel);
+        schema.test = new fields.EmbeddedDataField(TestDataModel);
         schema.max = new fields.SchemaField({
-            value: new fields.StringField({choices : game.wfrp4e.config.talentMax}),
+            value: new fields.StringField({choices : game.wfrp4e.config.talentMax, initial: "", blank: true}),
             formula : new fields.StringField()
         });
         schema.advances = new fields.SchemaField({
             value: new fields.NumberField({initial : 1, min: 1}),
             force: new fields.BooleanField()
-        })
+        });
         schema.career = new fields.SchemaField({
             value: new fields.StringField()
         });
@@ -42,6 +46,22 @@ export class TalentModel extends BaseItemModel {
                 }
             }],
         ]);
+    }
+
+    async _onCreate(data, options, user)
+    {
+        await super._onCreate(data, options, user);
+
+        if (game.user.id != user)
+        {
+            return;
+        }
+        
+        // Record advancement if the talent is in the owner's career
+        if (this.parent.isOwned)
+        {
+            this.parent.actor.system.career?.handleTalentAdvancement(this.parent);
+        }
     }
 
     /**
@@ -91,7 +111,7 @@ export class TalentModel extends BaseItemModel {
                 }
 
             default:
-                return this.parent.actor.characteristics[this.max.value].bonus;
+                return this.parent.actor.characteristics[this.max.value]?.bonus || "";
         }
     }
 
@@ -128,4 +148,15 @@ export class TalentModel extends BaseItemModel {
             properties.push(`<b>${game.i18n.localize("Tests")}: </b> ${this.tests.value}`);
         return properties;
     }
+
+    async toEmbed(config, options={})
+    {
+        let content = `<h4>@UUID[${this.parent.uuid}]{${this.parent.name}}</h4>`
+        content += this.description.value;
+        
+        let div = document.createElement("div");
+        div.style = config.style;
+        div.innerHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(content, {relativeTo : this.parent, async: true, secrets : options.secrets});
+        return div;
+    }  
 }

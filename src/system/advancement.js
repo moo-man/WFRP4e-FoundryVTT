@@ -84,11 +84,21 @@ export default class Advancement
 
       if (item instanceof Item)
       {
-        let currentCareer = actor.currentCareer
-        if (currentCareer.system.skills.concat(currentCareer.system.addedSkills).find(i => i == item.name))
+        if (game.wfrp5e.careerAdvancement)
         {
-          career = true;
+          if (actor.system.career.current?.availableSkills.includes(name))
+          {
+            career = true;
+          }
         }
+        else 
+        {
+          let currentCareer = actor.currentCareer
+            if (currentCareer.system.skills.concat(currentCareer.system.addedSkills).find(i => i == item.name))
+            {
+              career = true;
+            }
+          }
       }
       else 
       {
@@ -110,7 +120,7 @@ export default class Advancement
           window : { title: game.i18n.localize("DIALOG.Advancement")},
           content: 
           `
-          <p>${game.i18n.localize("DIALOG.AdvancementContent")}</p>
+          <p>${game.i18n.localize("DIALOG.AdvancementContent")}</p>${game.wfrp5e.careerAdvancement ? `<span>${game.i18n.localize("DIALOG.AdvancementNote")}</span>` : ""}
           <div class="form-group">
           <input type="number" name="xp" value=${xp}>
           </div>
@@ -126,7 +136,7 @@ export default class Advancement
 
                     let newSpent = actor.details.experience.spent + xp
                     this.checkValidAdvancement(actor.details.experience.total, newSpent, game.i18n.localize("ACTOR.ErrorImprove"), name);
-                    let log = actor.system.addToExpLog(xp, `${name} (${end-start})`, newSpent)
+                    let log = actor.system.addToExpLog(xp, `${name} (${start} → ${end})`, newSpent)
                     actor.update({ "system.details.experience.spent": newSpent, "system.details.experience.log": log })
                     resolve(true)
                   }
@@ -143,7 +153,7 @@ export default class Advancement
               label: game.i18n.localize("Free"),
               callback: () => {
                   let newSpent = actor.details.experience.spent
-                  let log = actor.system.addToExpLog(0, `${name} (${end-start})`, newSpent)
+                  let log = actor.system.addToExpLog(0, `${name} (${start} → ${end})`, newSpent)
                   actor.update({ "system.details.experience.spent": newSpent, "system.details.experience.log": log })
                   resolve(true) 
                 }
@@ -226,32 +236,38 @@ export default class Advancement
     }
 
 
-    if (["slaanesh", "tzeentch", "nurgle"].includes(spell.lore.value))
+    if (["slaanesh", "tzeentch", "nurgle"].includes(spell.system.primaryLore))
       return 0
 
-    if (spell.lore.value == "petty" || spell.lore.value == game.i18n.localize("WFRP4E.MagicLores.petty"))
+    if (spell.system.primaryLore == "petty" || spell.system.primaryLore == game.i18n.localize("WFRP4E.MagicLores.petty"))
       bonus = actor.characteristics.wp.bonus
     else 
       bonus = actor.characteristics.int.bonus
 
-    if (spell.lore.value != "petty" && spell.lore.value != game.i18n.localize("WFRP4E.MagicLores.petty"))
+    if (spell.system.primaryLore != "petty" && spell.system.primaryLore != game.i18n.localize("WFRP4E.MagicLores.petty"))
     {
-      currentlyKnown = actor.itemTags["spell"].filter(i => i.lore.value == spell.lore.value && i.memorized.value).length;
+      currentlyKnown = actor.itemTags["spell"].filter(i => i.system.primaryLore == spell.system.primaryLore && i.memorized.value).length;
     }
-    else if (spell.lore.value == "petty" || spell.lore.value == game.i18n.localize("WFRP4E.MagicLores.petty"))
+    else if (spell.system.primaryLore == "petty" || spell.system.primaryLore == game.i18n.localize("WFRP4E.MagicLores.petty"))
     {
-      currentlyKnown = actor.itemTags["spell"].filter(i => i.lore.value == spell.lore.value).length;
-      if (currentlyKnown < bonus)
-        return 0 // First WPB petty spells are free
+      currentlyKnown = actor.itemTags["spell"].filter(i => i.system.primaryLore == spell.system.primaryLore).length;
+      if (currentlyKnown < (game.wfrp5e.advancementCosts ? 3 : bonus)) // 5e - first 3 petty spells are free, 4e - first WPB petty spells are free
+        return 0;
     }
 
     let costKey = currentlyKnown
-    if (spell.lore.value != "petty" && spell.lore.value != game.i18n.localize("WFRP4E.MagicLores.petty"))
+    if (spell.system.primaryLore != "petty" && spell.system.primaryLore != game.i18n.localize("WFRP4E.MagicLores.petty"))
       costKey-- // Not sure if this is right, but arcane and petty seem to scale different per th example given
 
     cost = Math.ceil(Math.max(1, costKey) / bonus) * 100
 
-    if (spell.lore.value == "petty" || spell.lore.value == game.i18n.localize("WFRP4E.MagicLores.petty")) cost *= 0.5 // Petty costs 50 each instead of 100
+    if (game.wfrp5e.advancementCosts)
+    {
+      // 5e doesn't care about IntB
+      cost = Math.min(500, Math.ceil(currentlyKnown / 5) * 100);
+    }
+
+    if (spell.system.primaryLore == "petty" || spell.system.primaryLore == game.i18n.localize("WFRP4E.MagicLores.petty")) cost *= 0.5 // Petty costs 50 each instead of 100
 
     return cost
   }

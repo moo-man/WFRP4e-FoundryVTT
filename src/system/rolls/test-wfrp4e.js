@@ -868,8 +868,8 @@ export default class TestWFRP extends WarhammerTestBase {
   async rollDices() {
     if (isNaN(this.preData.roll)) {
       let roll = await new Roll("1d100").roll();
-      await this._showDiceSoNice(roll, this.context.chatOptions.rollMode || "roll", this.context.speaker);
       this.result.roll = roll.total;
+      this.result.rollObject = roll;
     }
     else
       this.result.roll = this.preData.roll;
@@ -899,12 +899,14 @@ export default class TestWFRP extends WarhammerTestBase {
 
     this.result.breakdown.formatted = this.formatBreakdown()
 
-    if (game.modules.get("dice-so-nice") && game.modules.get("dice-so-nice").active && messageData.sound?.includes("dice"))
-      messageData.sound = undefined;
+    if (this.result.rollObject)
+      messageData.rolls = [this.result.rollObject];
 
+    // A re-rendered card keeps the visibility of its author, not of the user who re-renders it
+    let author = (newMessage || !this.message) ? null : this.message.author
     let templateData = {
       test: this,
-      hideData: game.user.isGM,
+      hideData: author ? author.isGM : game.user.isGM,
     }
 
 
@@ -970,50 +972,6 @@ export default class TestWFRP extends WarhammerTestBase {
 
 
 
-  /**
-   * Add support for the Dice So Nice module
-   * @param {Object} roll 
-   * @param {String} rollMode 
-   */
-  async _showDiceSoNice(roll, rollMode, speaker) {
-    if (game.modules.get("dice-so-nice") && game.modules.get("dice-so-nice").active) {
-
-      if (game.settings.get("dice-so-nice", "hideNpcRolls")) {
-        let actorType = null;
-        if (speaker.actor)
-          actorType = game.actors.get(speaker.actor).type;
-        else if (speaker.token && speaker.scene)
-          actorType = game.scenes.get(speaker.scene).tokens.get(speaker.token).actor.type;
-        if (actorType != "character")
-          return;
-      }
-
-      let whisper = null;
-      let blind = false;
-      let sync = true;
-      switch (rollMode) {
-        case "blindroll": //GM only
-          blind = true;
-        case "gmroll": //GM + rolling player
-          let gmList = game.users.filter(user => user.isGM);
-          let gmIDList = [];
-          gmList.forEach(gm => gmIDList.push(gm.id));
-          whisper = gmIDList;
-          break;
-        case "selfroll":
-          sync = false;
-          break;
-        case "roll": //everybody
-          let userList = game.users.filter(user => user.active);
-          let userIDList = [];
-          userList.forEach(user => userIDList.push(user.id));
-          whisper = userIDList;
-          break;
-      }
-      await game.dice3d.showForRoll(roll, game.user, sync, whisper, blind);
-    }
-  }
-
   // @@@@@@@ Overcast functions placed in root class because it is used by both spells and prayers @@@@@@@
   async _overcast(choice) {
     let overcastData = this.result.overcast
@@ -1055,7 +1013,7 @@ export default class TestWFRP extends WarhammerTestBase {
     if (game.settings.get("wfrp4e", "homebrew").mooOvercasting && this.spell) {
       game.wfrp4e.utility.logHomebrew("mooOvercasting")
 
-      let spent = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.lore.value] == "Dhar") ? 1 : 2
+      let spent = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.system.primaryLore] == "Dhar") ? 1 : 2
       this.result.SL = `+${this.result.SL - spent}`
       await this.calculateDamage()
     }
@@ -1076,7 +1034,7 @@ export default class TestWFRP extends WarhammerTestBase {
     //@HOUSE 
     if (game.settings.get("wfrp4e", "homebrew").mooOvercasting) {
       game.wfrp4e.utility.logHomebrew("mooOvercasting")
-      let multiplier = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.lore.value] == "Dhar") ? 1 : 2
+      let multiplier = (game.settings.get("wfrp4e-eis", "dharRules") && game.wfrp4e.config.magicWind[this.spell.system.primaryLore] == "Dhar") ? 1 : 2
       this.result.SL = `+${Number(this.result.SL) + (multiplier * (overcastData.total - overcastData.available))}`
       await this.calculateDamage()
     }

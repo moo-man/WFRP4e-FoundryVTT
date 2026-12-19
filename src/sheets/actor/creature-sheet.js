@@ -8,6 +8,7 @@ export default class ActorSheetWFRP4eCreature extends StandardWFRP4eActorSheet
         classes: ["creature"],
         actions: {
           overviewDropdown : this._onOverviewDropdown,
+          includeItem: this._onIncludeItem
         },
         window : {
           resizable : true
@@ -103,5 +104,38 @@ export default class ActorSheetWFRP4eCreature extends StandardWFRP4eActorSheet
         let document = await this._getDocumentAsync(ev);
         let expandData = await document.system.expandData({secrets: this.actor.isOwner});
         this._toggleDropdown(ev, expandData.description.value + `<div class="tags">${expandData.properties?.length ? "<div class='tag'>" + expandData.properties.join("</div><div class='tag'>") : ""}</div>`, ".overview-content");
+      }
+
+      static async _onIncludeItem(ev, target)
+      {
+        let document = await this._getDocument(ev, target);
+        if (document)
+        {
+          let data = document.toObject();
+          await document.delete();
+          await this.actor.update(this.actor.system.optional.removeId(data._id));
+          await Item.implementation.create(data, {parent: this.actor, keepId: true}); // Just recreate the object, easier to make scripts work this way
+        }
+      }
+
+      async _onDropItem(data, ev)
+      {
+        if (ev.target.closest(".optional"))
+        {
+          let document = await Item.implementation.fromDropData(data);
+          if (document.actor?.id == this.actor.id)
+          {
+            this.actor.update(this.actor.system.optional.add(document));
+          }
+          else 
+          {
+            let ownedItem = await Item.implementation.create(document.toObject(), {parent: this.actor, skipScripts: true})
+            this.actor.update(this.actor.system.optional.add(ownedItem));
+          }
+        }
+        else 
+        {
+          return super._onDropItem(data, ev);
+        }
       }
 }

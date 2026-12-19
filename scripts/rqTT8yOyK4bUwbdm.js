@@ -1,5 +1,5 @@
 let test = args.test
-if (test.spell.lore.value == "fire")
+if (test.spell.system.hasLore("fire"))
 {
    if (test.result.overcast.usage.target?.AoE)
    {

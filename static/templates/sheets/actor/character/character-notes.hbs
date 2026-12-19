@@ -1,64 +1,82 @@
 <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="{{tab.id}}">
     {{#if (isGM)}}
         <div class="editor-section">
-            <div class="header">{{localize "GM Notes"}}</div>
-            {{formInput fields.details.fields.gmnotes.fields.value value=source.system.details.gmnotes.value enriched=enriched.system.details.gmnotes.value toggled=true}}
+            <div class="header" data-action="toggleCollapse">{{localize "GM Notes"}}</div>
+            <div class="{{#if source.system.details.gmnotes.value}}collapsible{{else}}collapsed collapsible{{/if}}">
+                {{formInput fields.details.fields.gmnotes.fields.value value=source.system.details.gmnotes.value enriched=enriched.system.details.gmnotes.value toggled=true}}
+            </div>
         </div>
     {{/if}}
 
     <div class="editor-section">
-        <div class="header">{{localize "Biography"}}</div>
-        {{formInput fields.details.fields.biography.fields.value value=source.system.details.biography.value enriched=enriched.system.details.biography.value toggled=true}}
+        <div class="header" data-action="toggleCollapse">{{localize "Biography"}}</div>
+        <div class="{{#if source.system.details.biography.value}}collapsible{{else}}collapsed collapsible{{/if}}">
+            {{formInput fields.details.fields.biography.fields.value value=source.system.details.biography.value enriched=enriched.system.details.biography.value toggled=true}}
+        </div>
     </div>
 
 
+    {{#if (5e "resilienceResolve")}}
     <div class="form-group">
         <label>{{localize "Motivation"}}</label>
         <div class="form-fields">
             <input name="system.details.motivation.value" type="text" value="{{system.details.motivation.value}}" />
         </div>
     </div>
+    {{/if}}
 
-    <fieldset>
+        {{#if (5e "ambitions")}}
 
-        <legend>{{localize "Personal Ambitions"}}</legend>
-        <div class="form-group">
-            <label>{{localize "Short Term"}}</label>
-            <div class="form-fields">
-                <input name="system.details.personal-ambitions.short-term" type="text"
-                    value="{{system.details.personal-ambitions.short-term}}" />
+            <div class="form-group">
+                <label>{{localize "Personal Ambitions"}}</label>
+                <div class="form-fields">
+                    <input name="system.details.personal-ambitions.long-term" type="text" value="{{system.details.personal-ambitions.long-term}}" />
+                </div>
             </div>
-        </div>
 
-        <div class="form-group">
-            <label>{{localize "Long Term"}}</label>
-            <div class="form-fields">
-                <input name="system.details.personal-ambitions.long-term" type="text"
-                    value="{{system.details.personal-ambitions.long-term}}" />
+            <div class="form-group">
+                <label>{{localize "Party Ambitions"}}</label>
+                <div class="form-fields">
+                   <input name="system.details.party-ambitions.long-term" type="text" value="{{system.details.party-ambitions.long-term}}" />
+                </div>
             </div>
-        </div>
-    </fieldset>
 
-    <fieldset>
-
-        <legend>{{localize "Party Ambitions"}}</legend>
-
-        <div class="form-group">
-            <label>{{localize "Short Term"}}</label>
-            <div class="form-fields">
-                <input name="system.details.party-ambitions.short-term" type="text"
-                    value="{{system.details.party-ambitions.short-term}}" />
+        {{else}}
+                <fieldset>
+            <legend>{{localize "Personal Ambitions"}}</legend>
+            <div class="form-group">
+                <label>{{localize "Short Term"}}</label>
+                <div class="form-fields">
+                    <input name="system.details.personal-ambitions.short-term" type="text" value="{{system.details.personal-ambitions.short-term}}" />
+                </div>
             </div>
-        </div>
 
-        <div class="form-group">
-            <label>{{localize "Long Term"}}</label>
-            <div class="form-fields">
-                <input name="system.details.party-ambitions.long-term" type="text"
-                    value="{{system.details.party-ambitions.long-term}}" />
+            <div class="form-group">
+                <label>{{localize "Long Term"}}</label>
+                <div class="form-fields">
+                    <input name="system.details.personal-ambitions.long-term" type="text" value="{{system.details.personal-ambitions.long-term}}" />
+                </div>
             </div>
-        </div>
-    </fieldset>
+        </fieldset>
+
+        <fieldset>
+            <legend>{{localize "Party Ambitions"}}</legend>
+
+            <div class="form-group">
+                <label>{{localize "Short Term"}}</label>
+                <div class="form-fields">
+                    <input name="system.details.party-ambitions.short-term" type="text" value="{{system.details.party-ambitions.short-term}}" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>{{localize "Long Term"}}</label>
+                <div class="form-fields">
+                   <input name="system.details.party-ambitions.long-term" type="text" value="{{system.details.party-ambitions.long-term}}" />
+                </div>
+            </div>
+        </fieldset>
+        {{/if}}
 
     <div class="experience-log">
 

@@ -5,13 +5,11 @@
         }
 
         .dialog-base {
-            .form-group {
+            .form-group:not(.stacked) {
                 .form-fields {
                     width: 3rem;
                     flex: 0 0 3rem
                 }
-
-                ;
             }
 
             .dialog-fields {
@@ -25,11 +23,44 @@
             }
         }
 
+        div[data-application-part="default"],
         div[data-application-part="specific"]
         {
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
+        }
+
+        .state-fields {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+
+            >* {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .state-field {
+                &:hover {
+                    cursor: pointer;
+                }
+
+                &.active {
+
+                }
+
+                margin: 10px;
+                display: flex;
+                align-items: center;
+
+                // padding: 3px;
+                label {
+                    margin: 5px 5px;
+                }
+            }
         }
     }
 
@@ -248,6 +279,49 @@
             }
         }
     }   
+
+    &.edition-manager {
+
+        
+        div[data-application-part]
+        {
+            height: calc(100% - (1.25 * 3rem)) // Roughly button size
+        }
+        .rule-options {
+            overflow: auto;
+            height: 100%;
+        }
+
+        .rule-option
+        {
+            margin-bottom: 1rem;
+            .title {
+                text-align: center;
+                font-size: var(--font-size-20);
+                font-weight: bold;
+                margin-bottom: 0.5rem;
+            }
+        }
+        .split {
+            display: flex;
+            align-items: start;
+            > * {
+                flex: 1;
+                text-align: right;
+                .form-fields
+                {
+                    flex: 0 0 5rem;
+                }
+            }
+            .separator {
+                flex: 0 0 1rem;
+                border-left: 1px solid red
+            }
+            .hint {
+                text-align: center;
+            }
+        }
+    }
 
 
 }

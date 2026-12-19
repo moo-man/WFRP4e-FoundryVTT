@@ -36,32 +36,36 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
                 options.fields = {difficulty : avoidTest.difficulty}
                 test = await this.actor.setupCharacteristic(avoidTest.characteristic, options)
             }
+        }
+        else if (avoidTest.value == "item")
+        {
+            test = this.item.system.getTestModel().setup(this.actor, this.parent.item, {skipTargets: true});
+        }
 
-            await test.roll();
+        await test.roll();
 
-            if (!avoidTest.reversed)
+        if (!avoidTest.reversed)
+        {
+            // If the avoid test is marked as opposed, it has to win, not just succeed
+            if (avoidTest.opposed && this.sourceTest)
             {
-                // If the avoid test is marked as opposed, it has to win, not just succeed
-                if (avoidTest.opposed && this.sourceTest)
-                {
-                    return parseInt(test.result.SL) > parseInt(this.sourceTest.result?.SL);
-                }
-                else 
-                {
-                    return test.succeeded;
-                }
+                return parseInt(test.result.SL) > parseInt(this.sourceTest.result?.SL);
             }
-            else  // Reversed - Failure removes the effect
+            else 
             {
-                // If the avoid test is marked as opposed, it has to win, not just succeed
-                if (avoidTest.opposed && this.sourceTest)
-                {
-                    return parseInt(test.result.SL) < parseInt(this.sourceTest.result?.SL);
-                }
-                else 
-                {
-                    return !test.succeeded;
-                }
+                return test.succeeded;
+            }
+        }
+        else  // Reversed - Failure removes the effect
+        {
+            // If the avoid test is marked as opposed, it has to win, not just succeed
+            if (avoidTest.opposed && this.sourceTest)
+            {
+                return parseInt(test.result.SL) < parseInt(this.sourceTest.result?.SL);
+            }
+            else 
+            {
+                return !test.succeeded;
             }
         }
     }
@@ -78,7 +82,7 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
         // An applied targeted aura should stay as an aura type, but it is no longer targeted
         if (effect.system.transferData.type == "aura" && test)
         {
-            effect.system.transferData.area.radius = effect.system.transferData.area.radius || test.result.overcast.usage.target.current?.toString();
+            effect.system.transferData.area.radius = effect.system.transferData.area.radius || (test.e5 ? test.result.overcasts.options.target.value.toString() : test.result.overcast.usage.target.current?.toString())
         }
 
         if (this.item?.type == "spell")
@@ -95,7 +99,7 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
         }
 
         let duration
-        if (test && test.result.overcast && test.result.overcast.usage.duration) {
+        if (test && test.result.overcast && test.result.overcast.usage.duration?.current && !isNaN(test.result.overcast.usage.duration.current)) {
             duration = test.result.overcast.usage.duration.current;
         } else if(item?.Duration) {
             duration = parseInt(item.Duration);
@@ -104,50 +108,31 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
         if (duration) 
         {
 
-            if (game.release.generation == 14)
-            {
-                if (item.duration.value.toLowerCase().includes(game.i18n.localize("Seconds")))
-                    effect.duration.units = "seconds";
-        
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Minutes")))
-                    effect.duration.units = "minutes";
-        
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Hours")))
-                    effect.duration.units = "hours";
-        
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Days")))
-                    effect.duration.units = "days";
+            if (item.duration.value.toLowerCase().includes(game.i18n.localize("Seconds")))
+                effect.duration.units = "seconds";
+    
+            else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Minutes")))
+                effect.duration.units = "minutes";
+    
+            else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Hours")))
+                effect.duration.units = "hours";
+    
+            else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Days")))
+                effect.duration.units = "days";
 
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Months")))
-                    effect.duration.units = "months";
-                
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Years")))
-                    effect.duration.units = "years";
+            else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Months")))
+                effect.duration.units = "months";
+            
+            else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Years")))
+                effect.duration.units = "years";
 
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Round")))
-                    effect.duration.units = "rounds";
+            else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Round")))
+                effect.duration.units = "rounds";
 
-                effect.duration.value = duration;
+            effect.duration.value = duration;
 
-            }
-            else 
-            {
-                if (item.duration.value.toLowerCase().includes(game.i18n.localize("Seconds")))
-                effect.duration.seconds = duration;
-        
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Minutes")))
-                effect.duration.seconds = duration * 60
-        
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Hours")))
-                effect.duration.seconds = duration * 60 * 60
-        
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Days")))
-                effect.duration.seconds = duration * 60 * 60 * 24
-        
-                else if (item.duration.value.toLowerCase().includes(game.i18n.localize("Round")))
-                effect.duration.rounds = duration;
-            }
         }
+        
 
         return effect;
     }
@@ -166,6 +151,20 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
             return this.system.sourceData.test;
         }
     }
+
+    get testDisplay() 
+    {
+        let avoidTest = this.system.transferData.avoidTest;
+        if (avoidTest.value == "custom" && (avoidTest.skill || avoidTest.characteristic))
+        {
+            return `${game.wfrp4e.config.difficultyLabels[avoidTest.difficulty] || ""} ${avoidTest.skill || game.wfrp4e.config.characteristics[avoidTest.characteristic] } Test`
+        }
+        else if (avoidTest.value == "item" && this.item?.system.getTestModel()?.hasTarget)
+        {
+            return this.item.system.getTestModel().targetLabel;
+        }
+    }
+
 
     get show() {
         if (game.user.isGM || !this.getFlag("wfrp4e", "hide"))
@@ -215,23 +214,7 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
 
     get radius()
     {
-        if (game.release.generation == 13)
-        {
-            let sizeMod = 0;
-            if (this.actor)
-            {
-                let size = game.wfrp4e.config.tokenSizes[this.actor.system.details.size.value]
-                if (size > 1)
-                {
-                    sizeMod = size;
-                }
-            }
-            return super.radius + sizeMod
-        }
-        else 
-        {
-            return super.radius;
-        }
+        return super.radius;
     }
 
     static _triggerMigrations(trigger)

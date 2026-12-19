@@ -18,12 +18,12 @@ export class SkillModel extends BaseItemModel {
             value: new fields.StringField({ initial: "ws", choices : game.wfrp4e.config.characteristics }),
         });
         schema.advances = new fields.SchemaField({
-            value: new fields.NumberField(),
-            costModifier: new fields.NumberField(),
+            value: new fields.NumberField({initial: 0}),
+            costModifier: new fields.NumberField({initial: 0}),
             force: new fields.BooleanField(),
         });
         schema.modifier = new fields.SchemaField({
-            value: new fields.NumberField(),
+            value: new fields.NumberField({initial: 0}),
         });
         schema.total = new fields.SchemaField({
             value: new fields.NumberField(),
@@ -72,7 +72,9 @@ export class SkillModel extends BaseItemModel {
     }
 
     get cost() {
-          return Advancement.calculateAdvCost(this.advances.value, "skill", this.advances.costModifier)
+        return game.wfrp5e.careerAdvancement 
+        ? Advancement.calculateAdvRangeCost(this.advances.value, this.advances.value + 5, "skill", this.advances.costModifier) 
+        : Advancement.calculateAdvCost(this.advances.value, "skill", this.advances.costModifier)
     }
 
     get modified() {
@@ -128,9 +130,14 @@ export class SkillModel extends BaseItemModel {
         await super._onUpdate(data, options, user);
     }
 
+    getTotalForCharacteristic(characteristic=this.characteristic.value, actor=this.parent?.actor)
+    {
+        return this.modifier.value + this.advances.value + actor.system.characteristics[characteristic].value;
+    }
+
     computeOwned()
     {
-        this.total.value = this.modifier.value + this.advances.value + this.parent.actor.system.characteristics[this.characteristic.value].value;
+        this.total.value = this.getTotalForCharacteristic();
         this.advances.indicator = this.advances.force;
     }
 
@@ -138,7 +145,7 @@ export class SkillModel extends BaseItemModel {
         if (!career)
           return
           
-        this.advances.career = this;
+        this.advances.career = career;
         if (this.advances.value >= career.level.value * 5)
         {
             this.advances.complete = true;
@@ -184,14 +191,15 @@ export class SkillModel extends BaseItemModel {
 
     // If an owned (grouped) skill's name is changing, change the career data to match
     _handleSkillNameChange(newName, oldName, skipPrompt=false) {
-        let currentCareer = this.parent.actor?.currentCareer;
+        
+        let currentCareer = game.wfrp5e.careerAdvancement ? this.parent.actor?.system.career?.current : this.parent.actor?.currentCareer?.system;
         if (!currentCareer) 
         {
             return
         }
         else 
         {
-            currentCareer.system.changeSkillName(newName, oldName, skipPrompt)
+            currentCareer.changeSkillName(newName, oldName, skipPrompt)
         }
     }
     
@@ -228,5 +236,18 @@ export class SkillModel extends BaseItemModel {
         properties.push(this.advanced == "adv" ? `<b>${game.i18n.localize("Advanced")}</b>` : `<b>${game.i18n.localize("Basic")}</b>`)
         return properties;
     }
+
+    async toEmbed(config, options={})
+    {
+
+        let content = `<h4>@UUID[${this.parent.uuid}]{${this.parent.baseName}} (${game.wfrp4e.config.characteristicsAbbrev[this.characteristic.value]}) <span style="font-weight: normal; font-style: italic">${this.isBasic ? "basic" : "advanced"} ${this.isGrouped ? ", grouped" : ""}</span></h4>`
+        content += this.description.value;
+        // TODO specialisations?
+        
+        let div = document.createElement("div");
+        div.style = config.style;
+        div.innerHTML = await foundry.applications.ux.TextEditor.implementation.enrichHTML(content, {relativeTo : this.parent, async: true, secrets : options.secrets});
+        return div;
+      }  
     
 }

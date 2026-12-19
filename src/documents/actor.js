@@ -1,23 +1,8 @@
 import WFRP_Utility from "../system/utility-wfrp4e.js";
 import WFRP_Audio from "../system/audio-wfrp4e.js";
-import CharacteristicDialog from "../apps/roll-dialog/characteristic-dialog.js";
-import SkillDialog from "../apps/roll-dialog/skill-dialog.js";
-import WeaponDialog from "../apps/roll-dialog/weapon-dialog.js";
-import CastDialog from "../apps/roll-dialog/cast-dialog.js";
-import ChannellingDialog from "../apps/roll-dialog/channelling-dialog.js";
-import TraitDialog from "../apps/roll-dialog/trait-dialog.js";
-import PrayerDialog from "../apps/roll-dialog/prayer-dialog.js";
 import ActiveEffectWFRP4e from "../system/effect-wfrp4e.js";
-import CharacteristicTest from "../system/rolls/characteristic-test.js";
-import SkillTest from "../system/rolls/skill-test.js";
-import WeaponTest from "../system/rolls/weapon-test.js";
-import TraitTest from "../system/rolls/trait-test.js";
-import PrayerTest from "../system/rolls/prayer-test.js";
-import ChannelTest from "../system/rolls/channel-test.js";
-import CastTest from "../system/rolls/cast-test.js";
-import WomCastTest from "../system/rolls/wom-cast-test.js";
 import ItemWFRP4e from "./item.js";
-
+import EditionManager from "../apps/edition-manager.js";
 /**
  * Provides the main Actor data computation and organization.
  *
@@ -90,7 +75,16 @@ export default class ActorWFRP4e extends WarhammerActor
     }
     else if (options.deltaAdv < 0)
     {
-      TokenHelpers.displayScrollingText(options.deltaAdv, this, {fill: "0x6666FF", direction : CONST.TEXT_ANCHOR_POINTS.BOTTOM});
+      TokenHelpers.displayScrollingText(options.deltaAdv, this, {direction : CONST.TEXT_ANCHOR_POINTS.BOTTOM});
+    }
+
+    if (options.momentum)
+    {
+      TokenHelpers.displayScrollingText("Momentum Gained", this, {direction : CONST.TEXT_ANCHOR_POINTS.TOP});
+    }
+    else if (options.momentum == false) // Check for false because undefined means it wasn't updated
+    {
+      TokenHelpers.displayScrollingText("Momentum Lost", this, {direction : CONST.TEXT_ANCHOR_POINTS.BOTTOM});
     }
   }
 
@@ -122,7 +116,7 @@ export default class ActorWFRP4e extends WarhammerActor
   //#region Rolling
 
   async setupCharacteristic(characteristic, context = {}, options) {
-    return this._setupTest(CharacteristicDialog, CharacteristicTest, characteristic, context, options, false)
+    return this._setupTest(EditionManager.getDialog("characteristic"), EditionManager.getTestClass("characteristic"), characteristic, context, options, false)
   }
 
   /**
@@ -149,7 +143,7 @@ export default class ActorWFRP4e extends WarhammerActor
         }
       }
     }
-    return this._setupTest(SkillDialog, SkillTest, skill, context, options, false)
+    return this._setupTest(EditionManager.getDialog("skill"), EditionManager.getTestClass("skill"), skill, context, options, false)
   }
 
   /**
@@ -161,7 +155,7 @@ export default class ActorWFRP4e extends WarhammerActor
    */
   async setupWeapon(weapon, context = {}, options) {
 
-    return this._setupTest(WeaponDialog, WeaponTest, weapon, context, options, false)
+    return this._setupTest(EditionManager.getDialog("weapon"), EditionManager.getTestClass("weapon"), weapon, context, options, false)
   }
 
 
@@ -174,7 +168,7 @@ export default class ActorWFRP4e extends WarhammerActor
    */
   async setupCast(spell, context = {}, options) {
 
-    return this._setupTest(CastDialog, game.settings.get("wfrp4e", "useWoMOvercast") ? WomCastTest : CastTest, spell, context, options, false)
+    return this._setupTest(EditionManager.getDialog("cast"), EditionManager.getTestClass("cast"), spell, context, options, false)
   }
 
   /**
@@ -187,7 +181,18 @@ export default class ActorWFRP4e extends WarhammerActor
    */
   async setupChannell(spell, context = {}, options) 
   {
-    return this._setupTest(ChannellingDialog, ChannelTest, spell, context, options, false)
+    return this._setupTest(EditionManager.getDialog("channelling"), EditionManager.getTestClass("channelling"), spell, context, options, false)
+  }
+
+  
+  /**
+   * Setup a Channelling Test.
+   *
+   *
+   */
+  async setupChannelling(wind, context = {}, options) 
+  {
+    return this._setupTest(EditionManager.getDialog("channelling"), EditionManager.getTestClass("channelling"), wind, context, options, false)
   }
 
   /**
@@ -199,7 +204,7 @@ export default class ActorWFRP4e extends WarhammerActor
    */
   async setupPrayer(prayer, context = {}, options) 
   {
-    return this._setupTest(PrayerDialog, PrayerTest, prayer, context, options, false)
+    return this._setupTest(EditionManager.getDialog("prayer"), EditionManager.getTestClass("prayer"), prayer, context, options, false)
   }
 
   /**
@@ -214,7 +219,26 @@ export default class ActorWFRP4e extends WarhammerActor
    */
   async setupTrait(trait, context = {}, options) 
   {
-    return this._setupTest(TraitDialog, TraitTest, trait, context, options, false)
+    let testData = trait.system.test.self;
+      if (testData.difficulty)
+      {
+        foundry.utils.setProperty(context, "fields.difficulty", testData.difficulty);
+      }
+      if (trait.system.isAttack || !game.wfrp5e.tests) // wfrp4e only uses TraitDialog/Test, wfrp5e only uses it for attack traits
+      {
+        return this._setupTest(EditionManager.getDialog("trait"), EditionManager.getTestClass("trait"), trait, context, options, false)
+      }
+      else if (testData.skill)
+      {
+        context.item = trait;
+        return this._setupTest(EditionManager.getDialog("skill"), EditionManager.getTestClass("skill"), testData.skill, context, options, false)
+      }
+      else if (testData.characteristic)
+      {
+        context.item = trait;
+        return this._setupTest(EditionManager.getDialog("characteristic"), EditionManager.getTestClass("characteristic"), testData.characteristic, context, options, false)
+      }
+    
   }
 
   async setupDispel(test)
@@ -328,6 +352,30 @@ export default class ActorWFRP4e extends WarhammerActor
   //#endregion
 
 
+    /**
+   * @override`
+   */
+    *allApplicableEffects(includeItemEffects = false) 
+    {
+      let effects = super.allApplicableEffects(includeItemEffects);
+      for(let effect of effects)
+      {
+        yield effect;
+      }
+      
+      if (this.system.status?.momentum && game.wfrp5e.tests)
+      {
+        yield new ActiveEffect.implementation(game.wfrp4e.config.systemEffects.momentum, {parent: this})
+      }
+
+      let channelling = this.system.status?.channelling?.getEffect(this);
+      if (channelling)
+      {
+        yield channelling;
+      }
+    }
+
+
 
   /**
  * Adds all missing basic skills to the Actor.
@@ -345,6 +393,12 @@ export default class ActorWFRP4e extends WarhammerActor
 
     // Add those missing basic skills
     this.createEmbeddedDocuments("Item", skillsToAdd, {skipSpecialisationChoice : true});
+  }
+
+
+  async applyDamage5e(...args)
+  {
+    this.system.applyDamage(...args);
   }
 
   /**
@@ -436,17 +490,17 @@ export default class ActorWFRP4e extends WarhammerActor
 
     // if weapon has pummel - only used for audio
     let pummel = false
-
-    let args = { actor, attacker, opposedTest, sourceTest, sourceItem, damageType, weaponProperties, applyAP, applyTB, loc, totalWoundLoss, AP, modifiers, extraMessages, ward, wardRoll, abort}
+    let critModifier = 0;
+    let args = { actor, attacker, opposedTest, sourceTest, sourceItem, damageType, weaponProperties, applyAP, applyTB, loc, totalWoundLoss, AP, modifiers, extraMessages, ward, wardRoll, abort, critModifier}
     await Promise.all(actor.runScripts("preTakeDamage", args))
     await Promise.all(attacker?.runScripts("preApplyDamage", args) || [])
     await Promise.all(sourceItem?.runScripts("preApplyDamage", args) || [])
-    damageType = args.damageType
-    applyAP = args.applyAP 
-    applyTB = args.applyTB
-    ward = args.ward
-    abort = args.abort
-    totalWoundLoss = args.totalWoundLoss
+    damageType = args.damageType;
+    applyAP = args.applyAP ;
+    applyTB = args.applyTB;
+    ward = args.ward;
+    abort = args.abort;
+    totalWoundLoss = args.totalWoundLoss;
 
     if (abort)
     {
@@ -668,14 +722,17 @@ export default class ActorWFRP4e extends WarhammerActor
       }
     }
     catch (e) { warhammer.utility.log("Sound Context Error: " + e, true) } // Ignore sound errors
-    let scriptArgs = { actor, attacker, opposedTest, sourceTest, sourceItem, totalWoundLoss, AP, applyAP, applyTB, damageType, loc, updateMsg, modifiers, ward, wardRoll, extraMessages, abort }
+
+    critModifier = args.critModifier;
+    let scriptArgs = { actor, attacker, opposedTest, sourceTest, sourceItem, totalWoundLoss, AP, applyAP, applyTB, damageType, loc, updateMsg, modifiers, ward, wardRoll, extraMessages, abort, critModifier }
     await Promise.all(actor.runScripts("takeDamage", scriptArgs))
     await Promise.all(attacker?.runScripts("applyDamage", scriptArgs) || [])
     await Promise.all(sourceItem?.runScripts("applyDamage", scriptArgs) || [])
     Hooks.call("wfrp4e:applyDamage", scriptArgs)
-    ward = scriptArgs.ward
-    abort = scriptArgs.abort
-    totalWoundLoss = scriptArgs.totalWoundLoss
+    ward = scriptArgs.ward;
+    abort = scriptArgs.abort;
+    totalWoundLoss = scriptArgs.totalWoundLoss;
+    critModifier = scriptArgs.critModifier;
 
     if (abort)
     {
@@ -745,26 +802,8 @@ export default class ActorWFRP4e extends WarhammerActor
 
     // If damage taken reduces wounds to 0, show Critical
     if (newWounds <= 0) {
-      //WFRP_Audio.PlayContextAudio(opposedTest.attackerTest.weapon, {"type": "hit", "equip": "crit"})
-      let critAmnt = game.settings.get("wfrp4e", "homebrew").uiaCritsMod
-      if (game.settings.get("wfrp4e", "uiaCrits") && critAmnt && (Math.abs(newWounds)) > 0) {
-        let critModifier = (Math.abs(newWounds)) * critAmnt;
-        updateMsg += `<br><a data-action="clickTable" class="action-link critical-roll" data-modifier=${critModifier} data-table = "crit${loc}" ><i class='fas fa-list'></i> ${game.i18n.localize("Critical")} +${critModifier}</a>`
-      }
-      //@HOUSE
-      else if (game.settings.get("wfrp4e", "homebrew").mooCritModifiers) {
-        game.wfrp4e.utility.logHomebrew("mooCritModifiers")
-        let critModifier = (Math.abs(newWounds) - actor.characteristics.t.bonus) * critAmnt;
-        if (critModifier)
-          updateMsg += `<br><a data-action="clickTable" class="action-link critical-roll" data-modifier=${critModifier} data-table = "crit${loc}" ><i class='fas fa-list'></i> ${game.i18n.localize("Critical")} ${critModifier > 0 ? "+" + critModifier : critModifier}</a>`
-        else
-          updateMsg += `<br><a data-action="clickTable" class="action-link critical-roll" data-table = "crit${loc}" ><i class='fas fa-list'></i> ${game.i18n.localize("Critical")}</a>`
-      }
-      //@/HOUSE
-      else if (Math.abs(newWounds) < actor.characteristics.t.bonus && !game.settings.get("wfrp4e", "uiaCrits"))
-        updateMsg += `<br><a data-action="clickTable" class="action-link critical-roll" data-modifier="-20" data-table = "crit${loc}" ><i class='fas fa-list'></i> ${game.i18n.localize("Critical")} (-20)</a>`
-      else
-        updateMsg += `<br><a data-action="clickTable" class="action-link critical-roll" data-table = "crit${loc}" ><i class='fas fa-list'></i> ${game.i18n.localize("Critical")}</a>`
+      let critData = this.system.computeCriticalAt(loc, {modifier: critModifier, excessWounds: newWounds < 0 ? Math.abs(newWounds) : 0});
+      updateMsg += `<br><a data-action="clickTable" class="action-link critical-roll" data-modifier=${critData.modifier} data-table="${critData.table}" ><i class='fas fa-list'></i> ${game.i18n.localize("Critical")} ${critData.modifier < 0 ? "" : "+"}${critData.modifier}</a>`;
     }
     if (hack)
     {
@@ -1275,7 +1314,7 @@ export default class ActorWFRP4e extends WarhammerActor
     }
     let heading = config.heading ? config.heading : `p style="text-align:center"`
     let noToc = config.noToc ? "no-toc" : ""
-    html += `<${heading} class="${noToc}">@UUID[${this.uuid}]{${config.label || this.name}}</${heading.split(" ")[0]}>`
+    html += `<${heading} class="${noToc}">@UUID[${this.uuid}]{${foundry.utils.escapeHTML(config.label || this.name)}}</${heading.split(" ")[0]}>`
     if (config.description)
     {
         if (game.user.isGM)
@@ -1295,7 +1334,7 @@ export default class ActorWFRP4e extends WarhammerActor
     if (!this._itemTags) 
     {
       let tags = new Set(game.documentTypes.Item);
-      let items = this.items.contents;
+      let items = this.items.contents.filter(i => !i.system.isOptional);
       for (const item of items) 
       {
         tags = tags.union(item.system.tags || new Set());

@@ -1,3 +1,5 @@
+import { ItemUseModel5e } from "../../message/item-use";
+
 let fields = foundry.data.fields;
 
  export class BaseItemModel extends BaseWarhammerItemModel 
@@ -60,6 +62,57 @@ let fields = foundry.data.fields;
         return false;
     }
 
+    get DisplayName() {
+      return this.parent.name;
+    }
+
+    async use(actor, {context={}, options={}}={})
+    {
+      if (this.spend?.momentum && game.wfrp5e.tests)
+      {
+        if (await actor.spend("system.status.momentum"))
+        {
+          ui.notifications.notify(`<strong>${this.parent.name}</strong>: Spent Momentum!`)
+        }
+        else 
+        {
+          return ui.notifications.error("No Momentum!");
+        }
+      }
+      else if (this.spend?.advantage && !game.wfrp5e.tests)
+      {
+        if (await actor.spend("system.status.advantage.value", this.spend.advantage))
+        {
+          ui.notifications.notify(`<strong>${this.parent.name}</strong>: Spent ${this.spend.advantage} Advantage!`)
+        }
+        else 
+        {
+          return ui.notifications.error("Not enough Advantage!");
+        }
+
+      }
+      if (this.test?.hasSelf)
+      {
+        return this.test.setup(actor, this.parent, {context, options});
+      }
+      else
+      {
+        ItemUseModel5e.create({item: this.parent, actor: actor || this.parent.actor});
+      }
+    }
+
+    /** @override */
+    getAvoidTestData()
+    {
+        return this.getTestModel().target;
+    }
+
+    // Some models may not use a root level test property, so should be able to be overridden 
+    getTestModel()
+    {
+      return this.test;
+    }
+
   /**
    * Sometimes a weapon isn't being used by its owning actor (namely: vehicles)
    * So the simple getter BaseItemModel#skillToUse isn't sufficient, we need to provide
@@ -93,4 +146,18 @@ let fields = foundry.data.fields;
     {
         
     } 
+
+    // If an item effect is disabled it should still transfer to the actor, so that it's visibly disabled
+    shouldTransferEffect() 
+    {
+        return !this.isOptional;
+    }
+
+    get isOptional()
+    {
+      if (this.parent.actor)
+      {
+        return !!this.parent.actor.system.optional?.has({id: this.parent.id});
+      }
+    }
  }

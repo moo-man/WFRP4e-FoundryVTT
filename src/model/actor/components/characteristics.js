@@ -59,6 +59,8 @@ export class CharacteristicModel extends foundry.abstract.DataModel
 
     computeCost()
     {
-        this.cost = Advancement.calculateAdvCost(this.advances, "characteristic", this.costModifier);
+        this.cost = game.wfrp5e.careerAdvancement 
+        ? Advancement.calculateAdvRangeCost(this.advances, this.advances + 5, "characteristic", this.costModifier) 
+        : Advancement.calculateAdvCost(this.advances, "characteristic", this.costModifier)
     }
 }
