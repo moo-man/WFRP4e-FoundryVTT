@@ -49,7 +49,7 @@ export default class MarketWFRP4e {
       let finalResult = {
         settlement: settlement.charAt(0).toUpperCase() + settlement.slice(1),
         rarity: rarity.charAt(0).toUpperCase() + rarity.slice(1),
-        instock: isAvailable ? game.i18n.localize("Yes") : game.i18n.localize("No"),
+        instock: isAvailable ? game.i18n.localize("COMMON.Yes") : game.i18n.localize("COMMON.No"),
         quantity: isAvailable ? availabilityLookup.stock : 0,
         roll: roll.total
       };
