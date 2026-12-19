@@ -144,7 +144,7 @@ export class CharacterModel extends StandardActorModel {
           // Find skills that have been trained or haven't, add advancement indicators or greyed out options (untrainedSkills)
           for (let sk of career.system.skills.concat(career.system.addedSkills)) 
           {
-            let trainedSkill = actorSkills.find(s => s.name.toLowerCase() == sk.toLowerCase())
+            let trainedSkill = actorSkills.find(s => game.wfrp4e.utility.matchItemName(s, sk, {ignoreCase: true}))
             if (trainedSkill) 
               trainedSkill.system.addCareerData(career)
             else 
@@ -155,7 +155,7 @@ export class CharacterModel extends StandardActorModel {
           // Find talents that have been trained or haven't, add advancement button or greyed out options (untrainedTalents)
           for (let talent of career.system.talents) 
           {
-              let trainedTalent = actorTalents.filter(t => t.name == talent)
+              let trainedTalent = actorTalents.filter(t => game.wfrp4e.utility.matchItemName(t, talent))
               if (trainedTalent.length)
               {
                 for(let t of trainedTalent)
@@ -202,7 +202,7 @@ export class CharacterModel extends StandardActorModel {
           // Find skills that have been trained or haven't, add advancement indicators or greyed out options (untrainedSkills)
           for (let sk of this.career.skills) 
           {
-            let trainedSkill = this.parent.itemTypes.skill.find(s => s.name.toLowerCase() == sk.toLowerCase());
+            let trainedSkill = this.parent.itemTypes.skill.find(s => game.wfrp4e.utility.matchItemName(s, sk, {ignoreCase: true}));
             if (trainedSkill) 
             {
               trainedSkill.system.advances.indicator = true;
@@ -216,7 +216,7 @@ export class CharacterModel extends StandardActorModel {
           // Find talents that have been trained or haven't, add advancement button or greyed out options (untrainedTalents)
           for (let talent of this.career.talents) 
           {
-              let trainedTalent = this.parent.itemTypes.talent.filter(t => t.name == talent)
+              let trainedTalent = this.parent.itemTypes.talent.filter(t => game.wfrp4e.utility.matchItemName(t, talent))
               if (trainedTalent.length)
               {
                 for(let t of trainedTalent)

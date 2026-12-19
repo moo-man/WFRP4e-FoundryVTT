@@ -294,7 +294,7 @@ export default class CharGenWfrp4e extends FormApplication {
         let adv = this.data.skillAdvances[skill]
         if (Number.isNumeric(adv))
         {
-          let existing = skills.find(s => s.name == skill)
+          let existing = skills.find(s => game.wfrp4e.utility.matchItemName(s, skill))
 
           if (!existing)
           {

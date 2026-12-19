@@ -249,6 +249,32 @@ export default class WFRP_Utility {
     return name.split("(")[0].trim();
   }
 
+  /**
+   * Checks whether an item matches a skill or talent name stored as text, such as a career's skill list.
+   * Translation modules can replace this function to also match an item's untranslated name.
+   *
+   * @param {Item|Object} item item document or compendium index entry
+   * @param {String} name name to compare the item against
+   * @param {Object} [options]
+   * @param {Boolean} [options.ignoreCase=false] ignore letter case
+   * @param {Boolean} [options.baseName=false] compare names without their specialisation, so Lore (Reikland) matches Lore (Nuln)
+   * @returns {Boolean}
+   */
+  static matchItemName(item, name, {ignoreCase = false, baseName = false} = {})
+  {
+    let itemName = item.name;
+    if (baseName)
+    {
+      itemName = item.baseName ?? WFRP_Utility.extractBaseName(item.name);
+      name = WFRP_Utility.extractBaseName(name);
+    }
+    if (ignoreCase)
+    {
+      return itemName.toLowerCase() == name.toLowerCase();
+    }
+    return itemName == name;
+  }
+
 
   // Obviously this isn't very good, but it works for now
   static extractParenthesesText(name="", opening="(")

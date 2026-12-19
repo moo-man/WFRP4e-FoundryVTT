@@ -246,7 +246,7 @@ export default class ActorSheetWFRP4eCharacter extends StandardWFRP4eActorSheet
         return;
       }
 
-      let skills = career.system.incomeSkill.map(i => career.system.skills[i]).map(i => this.actor.itemTypes.skill.find(sk => sk.name == i)).filter(i => i);
+      let skills = career.system.incomeSkill.map(i => career.system.skills[i]).map(i => this.actor.itemTypes.skill.find(sk => game.wfrp4e.utility.matchItemName(sk, i))).filter(i => i);
       let skill;
       if (skills.length == 0)
       {

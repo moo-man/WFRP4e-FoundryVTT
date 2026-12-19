@@ -426,11 +426,10 @@ export class CareerPathModel extends BaseItemModel
           let income = tier.incomeSkill.map(i => tier.skills[i]).filter(i => i).join(", ");
 
           let skillLinks = tier.skills.map(name => {
-            let baseName = name.split("(")[0].trim();
-            let found = skillLookup.find(i => i.name == name);
+            let found = skillLookup.find(i => game.wfrp4e.utility.matchItemName(i, name));
             if (!found)
             {
-              found = skillLookup.find(i => i.baseName == baseName)
+              found = skillLookup.find(i => game.wfrp4e.utility.matchItemName(i, name, {baseName: true}))
             }
             let link = `@UUID[${found?.uuid || "unknown"}]{${name}}`;
             if (income.includes(name))
@@ -446,11 +445,10 @@ export class CareerPathModel extends BaseItemModel
           let skillText = skillLinks.join(", ")
 
           let talentLinks = tier.talents.map(name => {
-            let baseName = name.split("(")[0].trim();
-            let found = talentLookup.find(i => i.name == name);
+            let found = talentLookup.find(i => game.wfrp4e.utility.matchItemName(i, name));
             if (!found)
             {
-              found = talentLookup.find(i => i.baseName == baseName)
+              found = talentLookup.find(i => game.wfrp4e.utility.matchItemName(i, name, {baseName: true}))
             }
             return `@UUID[${found?.uuid || "unknown"}]{${name}}`;
           })
