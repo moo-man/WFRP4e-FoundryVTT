@@ -93,7 +93,7 @@ export class CreditMessageModel extends WarhammerMessageModel {
         bp: parsedMoney.bp,
         splits : messageData.splits
       }).then(html => {
-        let chatData = WFRP_Utility.chatDataSetup(html, "roll", false, {forceWhisper: target, flavor : (reason && "For: " + reason), alias : game.i18n.localize("MARKET.CreditRequest")});
+        let chatData = WFRP_Utility.chatDataSetup(html, "roll", false, {forceWhisper: target, flavor : (reason && game.i18n,localize("CHAT.CommandLine.For") + reason), alias : game.i18n.localize("MARKET.CreditRequest")});
         foundry.utils.mergeObject(chatData, mergeChatData)
         chatData.type = "credit";
         chatData.system = messageData

@@ -371,7 +371,7 @@ export default class ActorSheetWFRP4eCharacter extends StandardWFRP4eActorSheet
               {
                 action : "yes",
                 default: true,
-                label: game.i18n.localize("Yes"),
+                label: game.i18n.localize("COMMON.Yes"),
                 callback: async dlg => {
                   let expLog = this.actor.system.addToExpLog(-1 * cost, talent.name, spent)
                   ui.notifications.notify(game.i18n.format("ACTOR.SpentExp", { amount: -1 * cost, reason: talent.name }))
@@ -382,7 +382,7 @@ export default class ActorSheetWFRP4eCharacter extends StandardWFRP4eActorSheet
               no:
               {
                 action : "no",
-                label: game.i18n.localize("No"),
+                label: game.i18n.localize("COMMON.No"),
                 callback: async dlg => {
                   await talent.delete();
                 },
