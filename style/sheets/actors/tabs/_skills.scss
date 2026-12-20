@@ -88,6 +88,15 @@
                 height: 100%;
             }
         }
+
+        a.skill-total.positive {
+            color: var(--color-level-success);
+        }
+
+        a.skill-total.negative {
+            color: var(--color-level-error);
+        }
+
     }
     
     .extended-tests {
@@ -95,4 +104,5 @@
             margin: 0px 5px;
         }
     }
+
 }

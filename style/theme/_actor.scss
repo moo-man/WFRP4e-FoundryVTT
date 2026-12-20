@@ -113,6 +113,13 @@
             a {
                 color: var(--color-warm);
             }
+            a.skill-total.positive {
+                color: var(--color-level-success);
+            }
+    
+            a.skill-total.negative {
+                color: var(--color-level-error);
+            }
 
             .new-skill {
                 input,

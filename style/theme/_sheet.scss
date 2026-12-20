@@ -58,6 +58,15 @@
             input {
                 height: 1rem;
                 color: var(--color-grey1);
+
+                &.positive {
+                    color: var(--color-level-success);
+                }
+        
+                &.negative {
+                    color: var(--color-level-error);
+                }
+
                 // font-family: var(--input-font);
                 &:focus {
                     outline: none;
