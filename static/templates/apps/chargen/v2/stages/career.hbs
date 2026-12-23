@@ -2,8 +2,8 @@
     <div class="career-table">
         <div class="table-content">
 
-            {{#each table.results}}
-                <div data-action="chooseCareer" class="chargen-option result {{#if (eq this.id ../manuallyChosen)}}selected{{/if}}" data-id="{{this.id}}">
+            {{#each tableResults}}
+                <div data-action="chooseCareer" class="chargen-option result {{#if (eq this.id ../manuallyChosen)}}selected{{/if}}" data-id="{{this.id}}" data-tooltip="Double-click to open">
                     <div class="icon">
                         <img src="{{this.img}}">
                     </div>
@@ -27,7 +27,7 @@
 
         <div class="career-list">
             {{#each careerChoices}}
-                <div class="chargen-option {{#if (eq ../selectedCareer.id this._id)}}selected{{/if}}" data-action="selectCareer" data-id="{{this._id}}">
+                <div class="chargen-option {{#if (eq ../selectedCareer.id this._id)}}selected{{/if}}" data-action="selectCareer" data-id="{{this._id}}" data-tooltip="Double-click to open">
                     <div class="icon">
                         <img src="{{this.img}}">
                     </div>
@@ -38,6 +38,26 @@
                 </div>
             {{/each}}
         </div>
+
+        {{#if replacements.length}}
+        <h3>{{localize "WH.CharacterCreation.Career.ReplacementsAvailable"}}</h3>
+        {{localize "WH.CharacterCreation.Career.ReplacementsAvailableDescription"}}
+
+        <div class="career-list">
+            {{#each replacements}}
+                <div class="chargen-option {{#if (eq ../selectedCareer.id this._id)}}selected{{/if}}" data-action="selectCareer" data-id="{{this._id}}" data-tooltip="Double-click to open">
+                    <div class="icon">
+                        <img src="{{this.img}}">
+                    </div>
+                    <div class="details">
+                        <p><strong>{{this.system.careergroup.value}}</strong></p>
+                        <p>{{this.name}}</p>
+                    </div>
+                </div>
+            {{/each}}
+        </div>
+        {{/if}}
+
         {{#if (eq step 1)}}
         {{localize "WH.CharacterCreation.Career.RollAgain"}}
         {{else if (eq step 2)}}

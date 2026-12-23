@@ -1,77 +1,91 @@
 <div>
-    <div class="characteristics">
-        
-        <div class="char-table">
+    <table class="characteristics-strip">
+        <tr>
             {{#each data.characteristics}}
-            <div class="char-name" data-tooltip="{{configLookup "characteristics" @key}}" data-tooltip-direction="UP">{{configLookup "characteristicsAbbrev" @key}}</div>
+            <th data-tooltip="{{localize (configLookup "characteristics" @key)}}">{{localize (configLookup "characteristicsAbbrev" @key)}}</th>
             {{/each}}
+        </tr>
+        <tr class="char-formula">
             {{#each data.characteristics}}
-            <div class="char-formula">{{this.formula}} + {{this.base}}</div>
+            <td>{{this.base}}+{{this.formula}}</td>
             {{/each}}
+        </tr>
+        {{#if (or data.swapping data.allocating)}}
+        <tr class="char-values">
             {{#each data.characteristics}}
-                {{#if ../data.swapping}}
-                    <div class="char-value" data-key="{{@key}}">
-                        <div class="char-drag" data-key="{{@key}}">
-                        {{this.roll}}
-                        </div>
-                    </div>
-                {{else if ../data.allocating}}
-                    <div class="char-value {{#if this.invalid}}invalid{{/if}}" data-key="{{@key}}">
-                        <input data-allocate="{{@key}}" type="number" value="{{this.allocated}}">
-                    </div>
-                {{/if}}
+            {{#if ../data.swapping}}
+            <td class="char-value" data-key="{{@key}}">
+                <div class="char-drag" data-key="{{@key}}">{{this.roll}}</div>
+            </td>
+            {{else}}
+            <td class="char-value {{#if this.invalid}}invalid{{/if}}" data-key="{{@key}}">
+                <input data-allocate="{{@key}}" type="number" value="{{this.allocated}}">
+            </td>
+            {{/if}}
             {{/each}}
-            {{#each data.characteristics}}
-            <div class="char-result">{{this.total}}</div>
-            {{/each}}
-        </div>
-
-        {{#if data.allocating}}
-        <div {{#if data.overallocated}}class="overallocated"{{/if}}>{{data.allocated}}/100 Points Allocated</div>
+        </tr>
         {{/if}}
+        <tr class="char-results">
+            {{#each data.characteristics}}
+            {{#with (lookup ../advanceTiers @key)}}
+            <td class="char-result {{#if ../this.total}}advance tier{{this.tier}}{{/if}}"><span>{{../this.total}}</span></td>
+            {{else}}
+            <td class="char-result"><span>{{this.total}}</span></td>
+            {{/with}}
+            {{/each}}
+        </tr>
+    </table>
+    <div class="char-tiers">
+        {{#each data.characteristics}}
+        {{#with (lookup ../advanceTiers @key)}}
+        <div class="char-tier" data-tooltip="Career Level {{this.tier}}">{{this.icon}}</div>
+        {{else}}
+        <div class="char-tier"></div>
+        {{/with}}
+        {{/each}}
+    </div>
 
+    <div class="char-controls">
         {{#if data.rolled}}
-                <p class="centered">{{localize "WH.CharacterCreation.Attributes.NotHappy"}}</p>
+        <p>{{localize "WH.CharacterCreation.Attributes.NotHappy"}}</p>
         <div class="char-options">
-            <button type="button" data-action="swapCharacteristics">Rearrange</button>
+            <button type="button" data-action="swapCharacteristics" {{#if data.swapping}}class="active" data-tooltip="Click again to restore the original roll"{{/if}}>Rearrange</button>
             <button type="button" data-action="rollCharacteristics">Reroll</button>
             <button type="button" data-action="allocateCharacteristics">Allocate</button>
         </div>
-                <p class="centered">{{localize "WH.CharacterCreation.Attributes.Instructions"}}</p>
-
+        <p>{{localize "WH.CharacterCreation.Attributes.Instructions"}}</p>
+        {{#if data.allocating}}
+        <p {{#if data.overallocated}}class="overallocated"{{/if}}>{{data.allocated}}/100 Points Allocated</p>
+        {{/if}}
         {{else}}
-        <div class="char-options">
-            <button type="button" data-action="rollCharacteristics">Roll Characteristics</button>
-        </div>
+        <button type="button" class="chargen-roll roll-characteristics" data-action="rollCharacteristics"><i class="fa-solid fa-dice-d20"></i> Roll Characteristics</button>
         {{/if}}
     </div>
-    <hr>
-    <div class="meta">
-        <h4 class="centered">Allocate Extra Points ({{data.meta.available}} left)</h4>
 
-        <div class="meta-inputs">
-            <div>
-                Fate ({{data.meta.fate.total}})
-                <input data-meta="fate" type="number" value="{{data.meta.fate.allocated}}">
-            </div>
-            <div>
-                Resilience ({{data.meta.resilience.total}})
-                <input data-meta="resilience" type="number" value="{{data.meta.resilience.allocated}}">
+    <div class="allocation">
+        <div class="meta">
+            <h4>Allocate Extra Points ({{data.meta.available}} left)</h4>
+            <div class="meta-inputs">
+                <div>
+                    Fate ({{data.meta.fate.total}})
+                    <input data-meta="fate" type="number" value="{{data.meta.fate.allocated}}">
+                </div>
+                <div>
+                    Resilience ({{data.meta.resilience.total}})
+                    <input data-meta="resilience" type="number" value="{{data.meta.resilience.allocated}}">
+                </div>
             </div>
         </div>
-
-    </div>
-    <hr>
-    <div class="advances">
-        <h4 class="centered">Allocate 5 Advances to your Career's Characteristics</h4>
-        <div class="advance-inputs">
-            {{#each data.advances}}
-            <div>
-                {{configLookup "characteristics" @key}}
-                <input type="number" data-advance="{{@key}}" value="{{this}}">
+        <div class="advances">
+            <h4>Allocate 5 Advances to your Career's Characteristics</h4>
+            <div class="advance-inputs">
+                {{#each data.advances}}
+                <div>
+                    {{localize (configLookup "characteristics" @key)}}
+                    <input type="number" data-advance="{{@key}}" value="{{this}}">
+                </div>
+                {{/each}}
             </div>
-            {{/each}}
         </div>
     </div>
-
 </div>

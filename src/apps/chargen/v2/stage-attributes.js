@@ -83,7 +83,7 @@ export class AttributesStage extends BaseCharacterCreationStage
               resilience: {}
             },
             details: {
-              experience: {current: this._computeXP()}
+              experience: {total: this._computeXP()}
             }
           },
         }
@@ -102,12 +102,51 @@ export class AttributesStage extends BaseCharacterCreationStage
         return result;
     }
 
+    static TIER_ICONS = {1: "✠", 2: "♟", 3: "♜", 4: "♛", 5: "♚"};
+
     async _prepareContext(options)
     {
         let context = await super._prepareContext(options);
         this.computeCharacteristics();
         this.computeMetacurrencies();
+        if (!this.data.advanceTiers)
+        {
+            this.data.advanceTiers = await this._computeAdvanceTiers();
+        }
+        context.advanceTiers = this.data.advanceTiers;
         return context;
+    }
+
+    /**
+     * Advance scheme of the career group: for each characteristic, the lowest career level that advances it
+     */
+    async _computeAdvanceTiers()
+    {
+        let group = this.data.career.system.careergroup.value;
+        // Index entries may lack nested fields, so load the (few) full career documents of this group
+        let entries = (await warhammer.utility.findAllItems("career", null, true, ["system.careergroup.value", "system.level.value"]))
+            .filter(c => c.system?.careergroup?.value == group);
+        let byLevel = {};
+        for (let entry of entries)
+        {
+            byLevel[entry.system.level.value] ??= entry;
+        }
+        let careers = (await Promise.all(Object.values(byLevel).map(e => fromUuid(e.uuid)))).filter(c => c);
+        careers.push(this.data.career);
+
+        let tiers = {};
+        for (let career of careers.sort((a, b) => a.system.level.value - b.system.level.value))
+        {
+            for (let c in career.system.characteristics)
+            {
+                if (career.system.characteristics[c] && !tiers[c])
+                {
+                    let tier = Number(career.system.level.value) || 1;
+                    tiers[c] = {tier, icon: this.constructor.TIER_ICONS[tier]};
+                }
+            }
+        }
+        return tiers;
     }
 
     async _preparePartContext(partId, context, options) {
@@ -123,9 +162,17 @@ export class AttributesStage extends BaseCharacterCreationStage
     async validateSubmit()
     {
         await super.validateSubmit();
+        if (!this.data.rolled && !this.data.allocating)
+        {
+            throw this.error("NotRolled");
+        }
         if (this.data.overallocated)
         {
             throw this.error("Overallocated");
+        }
+        if (this.data.allocating && this.data.allocated < 100)
+        {
+            throw this.error("Underallocated", {allocated: this.data.allocated});
         }
         if (Object.values(this.data.characteristics).some(c => c.invalid))
         {
@@ -135,9 +182,18 @@ export class AttributesStage extends BaseCharacterCreationStage
         {
             throw this.error("MetaInvalid");
         }
-        if (Object.values(this.data.advances).reduce((a, b) => a + b, 0) > 5)
+        if (this.data.meta.available > 0)
+        {
+            throw this.error("MetaNotAllocated", {available: this.data.meta.available});
+        }
+        let advances = Object.values(this.data.advances).reduce((a, b) => a + b, 0);
+        if (advances > 5)
         {
           throw this.error("AdvancesInvalid");
+        }
+        if (advances < 5)
+        {
+          throw this.error("AdvancesNotAllocated", {advances});
         }
     }
 
@@ -231,6 +287,16 @@ export class AttributesStage extends BaseCharacterCreationStage
 
     static async _onSwapCharacteristics(ev, target)
     {
+      if (this.data.swapping)
+      {
+        for(let c in this.data.characteristics)
+        {
+          this.data.characteristics[c].roll = this.data.characteristics[c].original;
+        }
+        this.data.swapping = false;
+        this.render({force: true});
+        return;
+      }
       this.data.swapping = true;
       this.data.allocating = false;
       this.render({force: true})

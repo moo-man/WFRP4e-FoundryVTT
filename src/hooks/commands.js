@@ -1,4 +1,4 @@
-import CharGenWfrp4e from "../apps/chargen/char-gen.js";
+import { WFRP4eCharacterCreation } from "../apps/chargen/v2/character-creation.js";
 import MarketWFRP4e from "../apps/market-wfrp4e.js";
 import NameGenWfrp from "../apps/name-gen.js";
 import TravelDistanceWFRP4e from "../apps/travel-distance-wfrp4e.js";
@@ -43,7 +43,7 @@ export default function () {
       char: {
         description: "Start Character Creation",
         args: [],
-        callback: () => CharGenWfrp4e.start()
+        callback: () => WFRP4eCharacterCreation.start()
       },
       cond : {
         description: "Show Condition Description",

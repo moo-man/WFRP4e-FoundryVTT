@@ -6,7 +6,6 @@ import ActorSheetWFRP4eCreature from "./sheets/actor/creature-sheet.js";
 import ActorSheetWFRP4eVehicle from "./sheets/actor/vehicle-sheet.js";
 import ActorWFRP4e from "./documents/actor.js";
 import registerHooks from "./system/hooks.js"
-import CharGenWfrp4e from "./apps/chargen/char-gen.js"
 import MarketWFRP4e from "./apps/market-wfrp4e.js";
 import NameGenWfrp from "./apps/name-gen.js";
 import StatBlockParser from "./apps/stat-parser.js";
@@ -30,7 +29,6 @@ import WomCastTest from "./system/rolls/wom-cast-test.js";
 import ChannelTest from "./system/rolls/channel-test.js";
 import PrayerTest from "./system/rolls/prayer-test.js";
 import TraitTest from "./system/rolls/trait-test.js";
-import { ChargenStage } from "./apps/chargen/stage.js";
 import { CharacterModel } from "./model/actor/character.js";
 import { VehicleModel } from "./model/actor/vehicle.js";
 import { NPCModel } from "./model/actor/npc.js";
@@ -220,7 +218,6 @@ Hooks.once("init", function () {
       ActorSheetWFRP4eCreature,
       ActorSheetWFRP4eNPC,
       ActorSheetWFRP4eVehicle,
-      CharGenWfrp4e,
       StatBlockParser,
       BrowserWfrp4e,
       ActorSettings,
@@ -228,7 +225,6 @@ Hooks.once("init", function () {
       HomebrewSettings,
       CareerSelector,
       ItemProperties,
-      ChargenStage,
       WFRP4eCharacterCreation
     },
     documents: {

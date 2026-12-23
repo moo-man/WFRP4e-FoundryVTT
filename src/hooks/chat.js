@@ -46,16 +46,6 @@ export default function() {
       html.style.display = "none";
     }
 
-    // Add drag and drop to character generation results
-    let generation = html.querySelector(".char-gen")
-    if (generation) {
-      generation.draggable = true;
-      generation.addEventListener('dragstart', ev => {
-        ev.dataTransfer.setData("text/plain", app.flags.transfer);
-      })
-    }
-
-
     // Add drag and drop to money from income rolls
     html.querySelectorAll(".money-drag").forEach(el => {
       el.draggable = true;

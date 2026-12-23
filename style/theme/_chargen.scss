@@ -26,6 +26,14 @@
             font-family: var(--header-font);
             font-size: var(--font-size-28);
 
+            &.completed {
+                color: #2f5d1f;
+                --button-text-color: #2f5d1f;
+                --button-hover-text-color: #2f5d1f;
+                i {
+                    font-size: var(--font-size-14);
+                }
+            }
         }
     }
 
@@ -33,4 +41,3 @@
         color: var(--color-form-input);
     }
 }
-
