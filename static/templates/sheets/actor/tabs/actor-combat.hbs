@@ -40,7 +40,56 @@
     {{> rangedWeapons weapons=items.weapon}}
 
     {{> aspectsV2 aspectGroup=items.aspect.combat}}
-        
+
+    {{#if items.shield.length}}
+    <div class="sheet-list">
+        <div class="list-header row-content">
+            <div class="list-name">{{localize "SHEET.ShieldHeader"}}</div>
+            <div class="flex large">Mode</div>
+            <div>AP</div>
+        </div>
+        <div class="list-content weapon-list">
+        {{#each items.shield}}
+                    <div class="list-row nocontext {{#if this.system.shield.disabled}}inactive{{/if}}" data-uuid="{{this.uuid}}">
+                        <div class="row-content">
+                            <div class="list-name rollable" data-action="rollTest" data-type="weapon">
+                                <img src="{{this.img}}">
+                                <a class="label">{{this.name}}</a>
+                            </div>
+                            <div class="flex large flexrow gap">
+                                <select data-action="editProperty" data-path="system.shield.mode">
+                                    {{selectOptions this.system.schema.fields.shield.fields.mode.choices selected=this.system.shield.mode}}
+                                </select>
+                                <select data-action="editProperty" data-path="system.shield.hand">
+                                    {{selectOptions this.system.schema.fields.shield.fields.hand.choices selected=this.system.shield.hand}}
+                                </select>
+                            </div>
+                            <a data-action="stepProperty" data-reversed="true" data-path="system.shield.damaged"
+                                class="prevent-context {{#if this.system.shield.damaged}}item-damaged{{/if}}"
+                                data-tooltip="{{localize 'SHEET.ShieldDamage'}}: {{this.system.shield.damaged}}">{{this.system.shieldAP}}</a>
+                        </div>
+                        <div class="item-property-row">
+
+                            {{#if this.system.Qualities.length}}
+                                <div class="property-icon">{{localize "SHEET.Qualities"}}</div>
+                                {{{array this.system.Qualities "" action="itemPropertyDropdown" type="qualities"}}}
+                            {{/if}}
+
+                            {{#if this.system.Flaws.length}}
+                                <div class="property-icon">{{localize "SHEET.Flaws"}}</div>
+                                {{{array this.system.Flaws "" action="itemPropertyDropdown" type="flaws"}}}
+                            {{/if}}
+                        </div>
+                        {{> sheetButtons document=this}}
+                        <div class="dropdown-content collapsed">
+
+                        </div>
+                    </div>
+            {{/each}}
+        </div>
+    </div>
+    {{/if}}
+
         <div class="armour-section">
             <div class="flexrow">
                 {{> armourLocation loc="head" locData=(lookup system.status.armour "head")}}

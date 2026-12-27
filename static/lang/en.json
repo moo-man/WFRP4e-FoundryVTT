@@ -295,6 +295,7 @@
 
     "SHEET.MeleeWeaponHeader" : "Melee Weapon(s)",
     "SHEET.RangedWeaponHeader" : "Ranged Weapon(s)",
+    "SHEET.ShieldHeader" : "Shield",
     "SHEET.ArmourAP" : "Armour AP",
     "SHEET.ArmourPenalties" : "Armour Penalties",
     "SHEET.ShieldAP" : "Shield AP",
@@ -331,6 +332,7 @@
     "SHEET.Flaws": "F:",
     "SHEET.Or": "OR",
     "SHEET.WeaponDamage": "Damage to Weapon",
+    "SHEET.ShieldDamage": "Damage to Shield",
     "SHEET.ArmourCurrent": "Current",
     "SHEET.ArmourMax": "Max",
     "SHEET.NewExtendedTest": "New Extended Test",
@@ -1117,6 +1119,7 @@
     "WFRP4E.ArmourType.Plate" : "Plate",
     "WFRP4E.ArmourType.Other" : "Other",
     "WFRP4E.ArmourType.OtherMetal" : "Other (Metal)",
+    "WFRP4E.ArmourType.Shield" : "Shield (5e)",
 
     "WFRP4E.Availability.Special" : "Special",
     "WFRP4E.Availability.Common" : "Common",
@@ -2226,6 +2229,14 @@
                 "FIELDS" : {
                     "armorType.value" : {
                         "label" : "Armour Type"
+                    },
+                    "shield": {
+                        "AP": {
+                            "label": "Shield AP"
+                        },
+                        "damage": {
+                            "label": "Damage"
+                        }
                     },
                     "AP" : {
                         "head" : {

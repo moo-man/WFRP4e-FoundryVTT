@@ -19,7 +19,7 @@
                             <select data-action="editProperty" data-path="system.currentAmmo.value">
                                 {{selectOptions this.ammoList  selected=this.currentAmmo.value blank="-" valueAttr="_id" labelAttr="name"}}
                             </select>
-                            <a data-action="stepProperty" data-reversed="true" data-path="system.damageToItem.value" class="prevent-context {{#if this.damageToItem.value}}damaged{{/if}}" data-tooltip="{{localize 'SHEET.WeaponDamage'}}: {{this.damageToItem.value}}">+{{this.DamageString}}</a>
+                            <a data-action="stepProperty" data-reversed="true" data-path="system.damageToItem.value" class="prevent-context {{#if this.damageToItem.value}}item-damaged{{/if}}" data-tooltip="{{localize 'SHEET.WeaponDamage'}}: {{this.damageToItem.value}}">+{{this.DamageString}}</a>
                             <a class="small" data-action="combatDropdown" data-property="range">{{this.Range}} {{localize "yds"}}</a>
                         </div>
                         <div class="item-property-row">

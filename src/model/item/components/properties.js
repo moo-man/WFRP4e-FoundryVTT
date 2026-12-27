@@ -270,6 +270,12 @@ const PropertiesMixin = (cls) => class extends cls
     static _createPropertyEffect(property, document)
     {
         let effectData = foundry.utils.deepClone(game.wfrp4e.config.propertyEffects[property.name]);
+
+        // 5e shield property should only be given to armour
+        if (property.name == "shield" && document.type == "weapon")
+        {
+            return;
+        }
         if (effectData)
         {
             let type = game.wfrp4e.utility.qualityList()[property.name] ? "qualities" : "flaws"

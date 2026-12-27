@@ -1,5 +1,9 @@
 <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="{{tab.id}}">
     {{formGroup fields.armorType.fields.value value=source.system.armorType.value choices=(config "armorTypes")}}
+    {{#if system.isShield}}
+    {{formGroup fields.shield.fields.AP value=source.system.shield.AP}}
+    {{formGroup fields.shield.fields.damage value=source.system.shield.damage}}
+    {{else}}
     <fieldset>
         <legend>{{localize "SHEET.LocationAP"}}</legend>
         {{formGroup fields.AP.fields.head value=source.system.AP.head}}
@@ -9,6 +13,7 @@
         {{formGroup fields.AP.fields.rLeg value=source.system.AP.rLeg}}
         {{formGroup fields.AP.fields.body value=source.system.AP.body}}
     </fieldset>
+    {{/if}}
     {{> itemProperties}}
     {{formGroup fields.special.fields.value value=source.system.special.value}}
 </section>

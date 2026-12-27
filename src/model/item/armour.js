@@ -21,6 +21,15 @@ export class ArmourModel extends PropertiesMixin(EquippableItemModel) {
       value: new fields.StringField()
     });
 
+    schema.shield = new fields.SchemaField({
+      AP: new fields.NumberField({initial: 0, min: 0}),
+      mode: new fields.StringField({initial: "held", choices: {"held" : "Held", "strapped": "Strapped"}}),
+      hand: new fields.StringField({initial: "lArm", choices: {"lArm": "Left Hand", "rArm" : "Right Hand"}}),
+      disabled: new fields.BooleanField({initial: false}),
+      damage: new fields.StringField({value: "SB + 1"}),
+      damaged: new fields.NumberField({initial: 0, min: 0})
+    });
+
     schema.AP = new fields.SchemaField({
       head: new fields.NumberField({ initial: 0 }),
       lArm: new fields.NumberField({ initial: 0 }),
@@ -88,6 +97,12 @@ export class ArmourModel extends PropertiesMixin(EquippableItemModel) {
         data.system.APdamage[loc] = Math.clamp(data.system.APdamage[loc], 0, maxDamageAtLocation)
       }
     }
+
+    if (data.system?.shield?.damaged)
+    {
+        let maxDamageAtLocation = this.shield.AP + Number(this.properties.qualities.durable?.value || 0);
+        data.system.shield.damaged = Math.clamp(data.system.shield.damaged, 0, maxDamageAtLocation);
+    }
   }
 
   /**
@@ -114,13 +129,46 @@ export class ArmourModel extends PropertiesMixin(EquippableItemModel) {
     return ["plate", "mail", "otherMetal", "gromril"].includes(this.armorType.value)
   }
 
+  get isShield()
+  {
+    return this.armorType.value == "shield";
+  }
+
+  get shieldAP()
+  {
+    return this.shield.AP - this.shield.damaged;
+  }
+
   get protects() {
     let protects = {}
-    for (let loc in this.AP) {
-      if (this.AP[loc] > 0)
-        protects[loc] = true
-      else
-        protects[loc] = false
+
+    if (this.isShield) 
+    {
+      if (this.shield.disabled) {
+        return protects;
+      }
+      else if (this.shield.mode == "strapped") {
+        for (let loc in this.AP) {
+          if (["head", "body", this.shield.hand].includes(loc)) {
+            protects[loc] = true
+          }
+        }
+      }
+      else {
+        for (let loc in this.AP) {
+          protects[loc] = true
+        }
+        return protects;
+      }
+    }
+    else 
+    {
+      for (let loc in this.AP) {
+        if (this.AP[loc] > 0)
+          protects[loc] = true
+        else
+          protects[loc] = false
+      }
     }
     return protects
   }
@@ -165,9 +213,16 @@ export class ArmourModel extends PropertiesMixin(EquippableItemModel) {
     damageItem(value = 1, location=["head", "lArm", "rArm", "lLeg", "rLeg", "body"])
     {
         let update = {};
-        for(let loc of location)
+        if (this.isShield)
         {
-          update[`system.APdamage.${loc}`] = Math.clamp(this.APdamage[loc] + value, 0, this.AP[loc])
+          update["system.shield.damaged"] = this.shield.damaged + 1;
+        }
+        else 
+        {
+          for(let loc of location)
+          {
+            update[`system.APdamage.${loc}`] = Math.clamp(this.APdamage[loc] + value, 0, this.AP[loc])
+          }
         }
         return this.parent.update(update);
     }

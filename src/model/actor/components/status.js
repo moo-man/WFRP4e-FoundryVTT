@@ -93,6 +93,13 @@ export class StandardStatusModel extends foundry.abstract.DataModel {
 
     // Add armour values from armour items specifically
     addArmourItem(item) {
+        // 5e: Shields are armour
+        if (item.system.isShield)
+        {
+            this.addShieldArmour(item);
+            return;
+        }
+
         // If the armor protects a certain location, add the AP value of the armor to the AP object's location value
         // Then pass it to addLayer to parse out important information about the armor layer, namely qualities/flaws
         for (let loc in item.system.currentAP) {
@@ -119,8 +126,26 @@ export class StandardStatusModel extends foundry.abstract.DataModel {
         }
     }
 
+    addShieldArmour(item)
+    {
+        for(let loc in this.armour)
+        {
+            if (item.system.protects[loc])
+            {
+                this.armour[loc].value += item.system.shieldAP;
+                let layer = {
+                    value: item.system.shield.AP,
+                    armourType: item.system.armorType.value,
+                    source: item,
+                    magical: item.system.isMagical
+                }
+                this.armour[loc].layers.push(layer);
+            }
+        }
+    }
+
     // Add armour values from shield items specifically
-    addShieldItem(item)
+    addShieldWeapon(item)
     {
         this.armour.shield += item.properties.qualities.shield.value - Math.max(0, item.damageToItem.shield - Number(item.properties.qualities.durable?.value || 0));
         this.armour.shieldDamage += item.damageToItem.shield;

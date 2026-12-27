@@ -41,6 +41,22 @@ export default class WeaponDialog5e extends AttackDialog5e
       {
         weapon = new CONFIG.Item.documentClass(weapon, { parent: actor })
       }
+
+      // Use shields as improvised weapons
+      if (weapon.type == "armour" && weapon.system.isShield)
+      {
+        let improv = foundry.utils.deepClone(game.wfrp4e.config.systemItems.improv);
+        let shield = weapon.toObject();
+
+        improv.name = shield.name;
+        improv.img = shield.img;
+        improv.effects = shield.effects;
+        improv.system.reach.value = "personal";
+        improv.system.damage.value = shield.system.shield.damage || improv.system.damage.value;
+        improv.system.offhand.value = shield.system.shield.hand != (actor.system.details.mainHand + "Arm");
+        weapon = new CONFIG.Item.documentClass(improv, {parent: actor})
+      }
+
       let skill = weapon.system.getSkillToUse(actor);
       let characteristic = skill?.system.characteristic.key || (weapon.attackType == "ranged" ? "bs" : "ws");
       

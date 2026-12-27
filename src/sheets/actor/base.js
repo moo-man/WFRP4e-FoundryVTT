@@ -115,6 +115,7 @@ export default class BaseWFRP4eActorSheet extends WarhammerActorSheetV2
       this.formatArmourSection(context);
     }
     context.items.aspect = aspects
+    context.items.shield = context.items.armour.filter(i => i.system.isShield && i.system.isEquipped); // 5e: Need this to hide shield section if no shield equipped
     context.showExtendedTests = this.showExtendedTests;
     return context;
   }

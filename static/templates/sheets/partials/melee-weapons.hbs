@@ -27,7 +27,7 @@
                         </div>
                         <a data-action="combatDropdown" data-property="group">{{this.WeaponGroup}}</a>
                         <a data-action="stepProperty" data-reversed="true" data-path="system.damageToItem.value"
-                            class="prevent-context {{#if this.damageToItem.value}}damaged{{/if}}"
+                            class="prevent-context {{#if this.damageToItem.value}}item-damaged{{/if}}"
                             data-tooltip="{{localize 'SHEET.WeaponDamage'}}: {{this.damageToItem.value}}">+{{this.DamageString}}</a>
                         <a data-action="combatDropdown" data-property="reach">{{this.Reach}}</a>
                     </div>

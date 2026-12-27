@@ -291,7 +291,7 @@ export class StandardActorModel extends BaseActorModel {
         this.runScripts("preAPCalc", args);
 
         this.parent.itemTags["armour"].filter(a => a.isEquipped).forEach(a => this.status.addArmourItem(a))
-        this.parent.itemTags["weapon"].filter(i => i.properties.qualities.shield && i.isEquipped).forEach(i => this.status.addShieldItem(i))
+        this.parent.itemTags["weapon"].filter(i => i.properties.qualities.shield && i.isEquipped).forEach(i => this.status.addShieldWeapon(i))
         
         this.runScripts("APCalc", args);
     }

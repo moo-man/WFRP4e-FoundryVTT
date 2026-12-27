@@ -685,15 +685,6 @@ WFRP5E.PrepareSystemItems = function() {
                 },
             }
         },
-        shield: {
-            name : game.i18n.localize("PROPERTY.Shield"),
-            img : "systems/wfrp4e/icons/blank.png",
-            system : {
-                transferData : {
-                    documentType : "Item",
-                },
-            }
-        },
         trapblade: {
             name : game.i18n.localize("PROPERTY.TrapBlade"),
             img : "systems/wfrp4e/icons/blank.png",
@@ -855,7 +846,49 @@ WFRP5E.PrepareSystemItems = function() {
                         `,
                 }]
             }
-        }
+        },
+
+        shield: {
+            name : game.i18n.localize("PROPERTY.Shield"),
+            img : "systems/wfrp4e/icons/blank.png",
+            system : {
+                transferData : {
+                    documentType : "Actor",
+                    equipTransfer: true
+                },
+                scriptData : [
+                    {
+                        label : "Re-enable",
+                        trigger : "startTurn",
+                        script : `this.item.update({"system.shield.disabled": false})`,
+                    },
+                    {
+                        label : "Re-enable",
+                        trigger : "endCombat",
+                        script : `this.item.update({"system.shield.disabled": false})`,
+                    },
+                    {
+                        label : "Re-enable",
+                        trigger : "startCombat",
+                        script : `this.item.update({"system.shield.disabled": false})`,
+                    },
+                    {
+                        label : "Disable",
+                        trigger : "rollWeaponTest",
+                        script : `if (this.actor.inCombat) this.item.update({"system.shield.disabled": true})`,
+                    },
+                    {
+                        label : "Defense Bonus",
+                        trigger : "dialog",
+                        script : `args.fields.SL++;`,
+                        options: {
+                            hideScript: `return this.item.system.shield.disabled || !this.actor.attacker || (args.skill?.name != game.i18n.localize("NAME.Dodge") && !args.skill?.name.includes(game.i18n.localize("NAME.Melee")) && !args.item?.system.isMelee)`,
+                            activateScript: `return this.actor.attacker && (args.skill?.name == game.i18n.localize("NAME.Dodge") || args.skill?.name.includes(game.i18n.localize("NAME.Melee")) || args.item?.system.isMelee)`
+                        }
+                    },
+            ]
+            }
+        },
     });
 
     this.statusEffects = [

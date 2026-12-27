@@ -477,6 +477,7 @@ WFRP4E.armorQualities = {
     "flexible": "PROPERTY.Flexible",
     "impenetrable": "PROPERTY.Impenetrable",
     "magical": "PROPERTY.Magical",
+    "shield": "PROPERTY.Shield"
 };
 
 // Armor Flaws
@@ -534,7 +535,8 @@ WFRP4E.armorTypes = {
     "mail": "WFRP4E.ArmourType.Mail",
     "plate": "WFRP4E.ArmourType.Plate",
     "other": "WFRP4E.ArmourType.Other",
-    "otherMetal": "WFRP4E.ArmourType.OtherMetal"
+    "otherMetal": "WFRP4E.ArmourType.OtherMetal",
+    "shield": "WFRP4E.ArmourType.Shield"
 };
 
 // Range Test Modifiers
