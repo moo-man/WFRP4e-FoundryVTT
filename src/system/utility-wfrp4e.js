@@ -480,7 +480,7 @@ export default class WFRP_Utility {
    * 
    * @param {Object} speaker  speaker object containing actor and otken
    */
-  static getSpeaker(speaker) {
+  static getSpeaker(speaker={}) {
     let actor = game.actors.get(speaker.actor);
     if (speaker.token && speaker.scene)
       actor = game.scenes.get(speaker.scene).tokens.get(speaker.token).actor

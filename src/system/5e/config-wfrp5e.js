@@ -1175,6 +1175,38 @@ WFRP5E.PrepareSystemItems = function() {
                         options: {
                                 activateScript: "return ['ws', 'bs', 'ag'].includes(args.characteristic)"
                         }
+                    },
+                    {
+                        trigger: "manual",
+                        label: "Test to Remove",
+                        script: `
+                        let test = await this.actor.setupCharacteristic("s", {appendTitle: " - Entangled", skipTargets: true});
+                        await test.roll();
+                        
+                        let entangledRoll = await this.script.roll("1d100");
+                        let entangledSL = Math.floor(this.effect.specifier / 10) - Math.floor(entangledRoll / 10);
+                        let removed = Math.max(0, test.result.SL - entangledSL);
+                        this.script.message(
+                            "Entangled rolled <strong>@ROLL</strong> for <strong>@SL SL</strong>. @REMOVED Conditions removed."
+                            .replace("@ROLL", entangledRoll + " vs. " + this.effect.specifier)
+                            .replace("@SL", entangledSL)
+                            .replace("@REMOVED", removed)
+                        )
+                        `
+                    },
+                    {
+                        trigger: "immediate",
+                        label: "Strength",
+                        script: `
+                            let strength = this.effect.specifier || this.effect.getFlag("wfrp4e", "strength");
+
+                            if (!strength)
+                            {
+                                strength = await ValueDialog.create({text: "Enter Entangled Strength"})
+                            }
+
+                            this.effect.updateSource({name: this.effect.setSpecifier(strength)})
+                        `
                     }
                 ]
             }
