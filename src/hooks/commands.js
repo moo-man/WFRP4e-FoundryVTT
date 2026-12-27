@@ -120,7 +120,7 @@ export default function () {
         }
       },
       terror : {
-        description : game.i18n.localize("CHAT.CommandLine.Help.Fear.Description"),
+        description : game.i18n.localize("CHAT.CommandLine.Help.Terror.Description"),
         args : ["rating", "source"],
         defaultArg : "rating",
         callback: (rating, source) => {
