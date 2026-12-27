@@ -93,53 +93,6 @@ export default function() {
       type: HomebrewConfig.schema
     });
 
-
-    // Register initiative rule
-    game.settings.register("wfrp4e", "initiativeRule", {
-      name: "SETTINGS.InitRule",
-      hint: "SETTINGS.InitHint",
-      scope: "world",
-      config: true,
-      default: "default",
-      type: String,
-      choices: {
-        "default": "SETTINGS.InitDefault",
-        "sl": "SETTINGS.InitSL",
-        "d10Init": "SETTINGS.InitD10",
-        "d10InitAgi": "SETTINGS.InitD10Agi"
-      },
-      onChange: rule => _setWfrp4eInitiative(rule)
-    });
-    _setWfrp4eInitiative(game.settings.get("wfrp4e", "initiativeRule"));
-
-
-    function _setWfrp4eInitiative(initMethod) {
-      let formula;
-      switch (initMethod) {
-        case "default":
-          formula = "@characteristics.i.value + @characteristics.ag.value/100";
-          break;
-
-        case "sl":
-          formula = "(floor(@characteristics.i.value / 10) - floor(1d100/10))"
-          break;
-
-        case "d10Init":
-          formula = "1d10 + @characteristics.i.value"
-          break;
-
-        case "d10InitAgi":
-          formula = "1d10 + @characteristics.i.bonus + @characteristics.ag.bonus"
-          break;
-      }
-
-      let decimals = (initMethod == "default") ? 2 : 0;
-      CONFIG.Combat.initiative = {
-        formula: formula,
-        decimals: decimals
-      }
-    }
-
     // Register Advantage Cap
     game.settings.register("wfrp4e", "advantagemax", {
       name: "SETTINGS.AdvantageMax",
@@ -503,6 +456,42 @@ export default function() {
     if (game.wfrp5e.tests)
     {
       document.querySelector("body")?.classList.add("wfrp5e");
+    }
+
+
+    
+    _setWfrp4eInitiative(game.settings.get("wfrp4e", "editionSettings").initiative);
+
+
+    function _setWfrp4eInitiative(initMethod) {
+      let formula;
+      switch (initMethod) {
+        case "4e":
+          formula = "@characteristics.i.value + @characteristics.ag.value/100";
+          break;
+
+        case "5e":
+          formula = "1d10 + @characteristics.i.bonus + @characteristics.i.value / 100"
+          break;
+
+        case "4eSL":
+          formula = "(floor(@characteristics.i.value / 10) - floor(1d100/10))"
+          break;
+
+        case "4eD10":
+          formula = "1d10 + @characteristics.i.value"
+          break;
+
+        case "4eD10Agi":
+          formula = "1d10 + @characteristics.i.bonus + @characteristics.ag.bonus"
+          break;
+      }
+
+      let decimals = (["4e", "5e"].includes(initMethod) ? 2 : 0);
+      CONFIG.Combat.initiative = {
+        formula: formula,
+        decimals: decimals
+      }
     }
 
     // Pre-load templates

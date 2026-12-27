@@ -93,6 +93,7 @@
         </div>
     </div>
 
+    {{formGroup schema.fields.initiative name="initiative" choices=schema.choices value=source.initiative localize=true rootId=rootId}}
     {{formGroup schema.fields.darkDeals name="darkDeals" value=source.darkDeals localize=true rootId=rootId}}
     {{formGroup schema.fields.resilienceResolve name="resilienceResolve" value=source.resilienceResolve localize=true rootId=rootId hint="Also removes Motivation if unchecked"}}
 

@@ -1,19 +1,23 @@
-let initiativeSetting = game.settings.get("wfrp4e", "initiativeRule")
+let initiativeSetting = game.settings.get("wfrp4e", "editionSettings").initiative;
 
 switch (initiativeSetting) {
-  case "default":
+  case "4e":
     args.initiative += "+10"
     break;
 
-  case "sl":
+  case "5e":
     args.initiative += "+1"
     break;
 
-  case "d10Init":
+  case "4eSL":
+    args.initiative += "+1"
+    break;
+
+  case "4eD10":
     args.initiative += "+10"
     break;
 
-  case "d10InitAgi":
+  case "4eD10Agi":
     args.initiative += "+1"
     break;
 }

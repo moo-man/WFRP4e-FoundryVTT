@@ -71,7 +71,14 @@ export default class EditionManager extends WHFormApplication
         armourCriticals: new foundry.data.fields.StringField({label: "5e.SETTINGS.ArmourCriticals", initial: "4e"}),
         darkDeals: new foundry.data.fields.BooleanField({label: "5e.SETTINGS.DarkDeals", initial: true}),
         resilienceResolve: new foundry.data.fields.BooleanField({label: "5e.SETTINGS.ResilienceResolve", initial: true}),
-        ambitions: new foundry.data.fields.StringField({label: "5e.SETTINGS.Ambitions",  initial: "4e",})
+        ambitions: new foundry.data.fields.StringField({label: "5e.SETTINGS.Ambitions",  initial: "4e",}),
+        initiative: new foundry.data.fields.StringField({label: "5e.SETTINGS.Initiative",  initial: "4e", blank: false, choices: {
+            "4e": "5e.SETTINGS.4e",
+            "5e": "5e.SETTINGS.5e",
+            "4eSL": "5e.SETTINGS.4eSL",
+            "4eD10": "5e.SETTINGS.4eD10",
+            "4eD10Agi": "5e.SETTINGS.4eD10Agi"
+        }})
 
     })
 
@@ -89,7 +96,8 @@ export default class EditionManager extends WHFormApplication
     }
 
     static async _onSubmit(event, form, formData) {
-        return game.settings.set("wfrp4e", "editionSettings", formData.object)
+        game.settings.set("wfrp4e", "editionSettings", formData.object)
+        foundry.applications.settings.SettingsConfig.reloadConfirm({world: true});
     }
 
     static getConfig()

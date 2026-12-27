@@ -81,12 +81,6 @@
     "Settings for common homebrew/house rules": "Settings for common homebrew/house rules.",
     "SETTINGS.DisableTheme" : "Disable Theme",
     "SETTINGS.DisableThemeHint" : "Disables the Warhammer theming of default Foundry UI (Document Sheet theme can be toggled via the sheet configuration at the top of the sheet).",
-    "SETTINGS.InitRule" : "Initiative Rules",
-    "SETTINGS.InitHint" : "Configure which method is used to determine who acts first in combat.",
-    "SETTINGS.InitDefault" : "Default (Highest to Lowest Initative, Agility Tiebreaks)",
-    "SETTINGS.InitSL" : "Roll an Initiative test, higher SL goes first",
-    "SETTINGS.InitD10" : "Roll a d10 and add Initiative, higher goes first",
-    "SETTINGS.InitD10Agi" : "Roll a d10, add Initiative Bonus and Agility Bonus, higher goes first",
     "SETTINGS.AdvantageMax" : "Advantage Cap",
     "SETTINGS.AdvantageMaxHint" : "Cap Advantage at a pre-arranged limit, such as 2, 4 or more.",
     "SETTINGS.CapAdvIB" : "Cap Advantage at IB",
@@ -2104,7 +2098,15 @@
             "ArmourCriticals" : "Armour & Criticals",
             "DarkDeals" : "Dark Deals",
             "ResilienceResolve" : "Resilience & Resolve",
-            "Ambitions" : "Ambitions"
+            "Ambitions" : "Ambitions",
+
+            "Initiative" : "Initiative",
+            "InitativeHint" : "Configure which method is used to determine who acts first in combat.",
+            "4e" : "4th Edition (Highest to Lowest Initative, Agility Tiebreaks)",
+            "5e" : "5th Edition (1d10 + Initiative Bonus)",
+            "4eSL" : "Roll an Initiative test, higher SL goes first (4th Edition - Alternative)",
+            "4eD10" : "Roll a d10 and add Initiative, higher goes first (4th Edition - Alternative)",
+            "4eD10Agi" : "Roll a d10, add Initiative Bonus and Agility Bonus, higher goes first (4th Edition - Alternative)"
         },
 
         "Advancement": {
