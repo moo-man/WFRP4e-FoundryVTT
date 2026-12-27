@@ -387,7 +387,7 @@ export class CharacterCareerModel extends foundry.abstract.DataModel {
                 [
                   {
                     action: "yes",
-                    label: game.i18n.localize("Yes"),
+                    label: game.i18n.localize("COMMON.Yes"),
                     default: true,
                     callback: dlg => {
                       try {
