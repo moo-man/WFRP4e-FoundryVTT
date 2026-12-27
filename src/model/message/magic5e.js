@@ -25,6 +25,7 @@ export class MagicUseMessageModel5e extends WFRPEffectMessageMixin(WarhammerMess
 
       schema.testData = new fields.SchemaField({
         damage : new fields.NumberField(),
+        damageBreakdown: new fields.StringField(),
         range: new fields.SchemaField({
           value: new fields.StringField({}),
           unit: new fields.StringField({}),
@@ -101,7 +102,7 @@ export class MagicUseMessageModel5e extends WFRPEffectMessageMixin(WarhammerMess
 
   get item()
   {
-    return new Item.implementation(this.itemData);
+    return new Item.implementation(this.itemData, {parent: this.actor});
   }
 
   get damageEffects() 
@@ -267,7 +268,7 @@ export class MagicUseMessageModel5e extends WFRPEffectMessageMixin(WarhammerMess
         range = {
           value: test.result.range.value,
           unit: test.result.range.unit,
-          text: `${test.result.range.value} ${test.result.range.unit || ""}`
+          text: `${test.result.range.value || ""} ${test.result.range.unit || ""}`.trim()
         }
       }
       // Not standard range, just use text description in item
@@ -285,7 +286,7 @@ export class MagicUseMessageModel5e extends WFRPEffectMessageMixin(WarhammerMess
         duration = {
           value: test.result.duration.value,
           unit: test.result.duration.unit,
-          text: `${test.result.duration.value} ${test.result.duration.unit || ""}`
+          text: `${test.result.duration.value || ""} ${test.result.duration.unit || ""}`.trim()
         }
       }
       // Not standard duration, just use text description in item
@@ -304,7 +305,7 @@ export class MagicUseMessageModel5e extends WFRPEffectMessageMixin(WarhammerMess
         targets = {
           value: test.result.targets.value,
           unit: test.result.targets.unit,
-          text: `${test.result.targets.value} ${test.result.targets.unit || ""}`,
+          text: `${test.result.targets.value || ""} ${test.result.targets.unit || ""}`.trim(),
           aoe: test.result.targets.aoe
         }
 

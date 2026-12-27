@@ -101,23 +101,6 @@ export default class ItemWFRP4e extends WarhammerItem
     }
   }
 
-  // Conditions shouldn't be tied to the item. Add them to the actor independently.
-  async _handleConditions(data, options)
-  {
-      if (options.condition)
-      {
-        return // options.condition as true avoids this process
-      }
-
-      let conditions = this.effects.filter(e => e.isCondition);
-
-      // updateSource doesn't seem to work here for some reason: 
-      // this.updateSource({effects : []})
-      this._source.effects = this.effects.filter(e => !e.isCondition).filter(e => e.toObject());
-
-      this.actor?.createEmbeddedDocuments("ActiveEffect", conditions);
-  }
-
     // This function runs the immediate scripts an Item contains in its effects
     // when the Item is added to an Actor. 
     async handleImmediateScripts(data, options, user)

@@ -183,7 +183,7 @@ export class TraitModel extends PropertiesMixin(BaseItemModel)
         {
           if (isNaN(this.attack.damage.value) || this.attack.damage.value == null)
           {
-            return "#";
+            return null;
           }
           else 
           {
@@ -206,6 +206,17 @@ export class TraitModel extends PropertiesMixin(BaseItemModel)
         return skill;
     }
 
+    async _roll(actor, {context={}, options={}}={})
+    {
+      if (this.isAttack)
+      {
+        return (await actor.setupTrait(this.parent, context, options)).roll();
+      }
+      else 
+      {
+        return super._roll(actor, {context, options});
+      }
+    }
 
     chatData() {
         let properties = [];

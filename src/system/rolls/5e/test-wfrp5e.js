@@ -476,6 +476,12 @@ export default class TestWFRP5e extends WarhammerTestBase {
 
     let {earned} = await game.wfrp4e.market.rollIncome(null, {standing, tier})
 
+    let args = {test: this, earned, tier}
+    await this.actor.runScripts("rollIncomeTest", args)
+
+    earned = args.earned;
+    tier = args.tier;
+
     if (result.success) 
     {
       result.incomeResult = game.i18n.localize("INCOME.YouEarn") + " " + earned;
@@ -828,7 +834,10 @@ export default class TestWFRP5e extends WarhammerTestBase {
 
       let damageBreakdown = "";
 
-      damageBreakdown += `<p><strong>${this.result.damageBreakdown.base.label}</strong>: ${this.result.damageBreakdown.base.value}</p>`;
+      if (this.result.damageBreakdown.base)
+      {
+        damageBreakdown += `<p><strong>${this.result.damageBreakdown.base.label}</strong>: ${this.result.damageBreakdown.base.value}</p>`;
+      }
 
       Object.keys(this.result.damageBreakdown).filter(i => i != "base").forEach(i => {
         damageBreakdown += `<p><strong>${this.result.damageBreakdown[i].label}</strong>: ${this.result.damageBreakdown[i].value}</p>`;
@@ -884,7 +893,7 @@ export default class TestWFRP5e extends WarhammerTestBase {
 
   async getItemUseData()
   {
-    if (["talent", "trait", "weapon"].includes(this.item?.type))
+    if (["talent", "trait", "weapon", "psychology"].includes(this.item?.type))
     {
       return {
         name: this.item.name,

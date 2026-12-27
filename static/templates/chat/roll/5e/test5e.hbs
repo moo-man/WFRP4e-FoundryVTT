@@ -84,6 +84,7 @@
 {{/if}}
 
 {{#each test.result.other}}
+<p>
     {{#if this.label}}
     <strong>{{{this.label}}}</strong>:
     {{else}}
@@ -93,4 +94,5 @@
     {{#if this.description}}
         {{{this.description}}}
     {{/if}}
+</p>
 {{/each}}

@@ -131,8 +131,8 @@
                 {{#each items.psychology}}
                     <div class="list-row" data-uuid="{{this.uuid}}">
                         <div class="row-content">
-                            <div class="list-name">
-                                <img src="{{this.img}}">
+                            <div class="list-name rollable">
+                                <img src="{{this.img}}" data-action="rollTest" data-type="psychology">
                                 <a class="label" data-action="toggleSummary">{{this.name}}</a>
                             </div>
 

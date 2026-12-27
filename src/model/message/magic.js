@@ -100,7 +100,7 @@ export class MagicUseMessageModel extends WFRPEffectMessageMixin(WarhammerMessag
 
   get item()
   {
-    return new Item.implementation(this.itemData);
+    return new Item.implementation(this.itemData, {parent: this.actor});
   }
 
   get damageEffects() 

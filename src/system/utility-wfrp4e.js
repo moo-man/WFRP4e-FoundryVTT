@@ -879,4 +879,9 @@ export default class WFRP_Utility {
     }
     return await ItemDialog.create(characteristics, number, {text: text ?? "Choose Characteristic", title: title ?? effect?.name ?? "Characteristic"});
   }
+
+  static async hitLocDialog({img, actor, text, title}={})
+  {
+    return ItemDialog.create(ItemDialog.objectToArray(game.wfrp4e.tables.getHitLocTable(actor?.details?.hitLocationTable?.value || "hitloc"), img), 1, {text: text || "Choose Hit Location", title: title || "Hit Location"});
+  }
 }

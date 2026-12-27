@@ -82,7 +82,7 @@ export default class ActiveEffectWFRP4e extends WarhammerActiveEffect
         // An applied targeted aura should stay as an aura type, but it is no longer targeted
         if (effect.system.transferData.type == "aura" && test)
         {
-            effect.system.transferData.area.radius = effect.system.transferData.area.radius || (test.e5 ? test.result.overcasts.options.target.value.toString() : test.result.overcast.usage.target.current?.toString())
+            effect.system.transferData.area.radius = effect.system.transferData.area.radius || (test.e5 ? test.result.overcasts.options.targets.value.toString() : test.result.overcast.usage.target.current?.toString())
         }
 
         if (this.item?.type == "spell")

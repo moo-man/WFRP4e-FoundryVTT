@@ -86,9 +86,11 @@ export default class CastTest5e extends OvercastableTest5e {
     if (this.item.system.damage.dice)
     {
       if (!this.testData.damageDiceResult)
-      {
-        this.testData.damageDiceResult = (await new Roll(this.item.system.damage.dice).roll()).total;
-      }
+        {
+          let roll = await new Roll(this.item.system.damage.dice).roll();
+          this.testData.damageDiceResult = roll.total;
+          roll.toMessage({flavor: "Damage", speaker: {alias: this.item.name}});
+        }
       damage.dice = {label: `Dice (${this.item.system.damage.dice})`, value: this.testData.damageDiceResult};
     }
 

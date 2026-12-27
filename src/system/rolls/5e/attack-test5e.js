@@ -20,6 +20,18 @@ export default class AttackTest5e extends SkillTest5e {
   async computeDamage()
   {
     let damage = {base: {label: "Base", value: this.testData.damage}, SL: {label: "SL", value: this.result.SL}};
+
+    if (this.item.system.damage.dice)
+    {
+      if (!this.testData.damageDiceResult)
+      {
+        let roll = await new Roll(this.item.system.damage.dice).roll();
+        this.testData.damageDiceResult = roll.total;
+        roll.toMessage({flavor: "Damage", speaker: {alias: this.item.name}});
+      }
+      damage.dice = {label: `Dice (${this.item.system.damage.dice})`, value: this.testData.damageDiceResult};
+    }
+
     await this.runScripts("computeDamage", {test: this, damage})
     this.result.damage = Object.values(damage).reduce((total, damage ) => total + damage.value, 0);
     this.result.damageBreakdown = damage;

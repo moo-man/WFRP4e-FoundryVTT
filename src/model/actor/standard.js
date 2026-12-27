@@ -720,7 +720,7 @@ export class StandardActorModel extends BaseActorModel {
 
         if (totalWoundLoss > 0)
         {
-            let damageEffects = opposedTest?.attackerTest?.damageEffects || [];
+            let damageEffects = [opposedTest?.attackerTest, sourceTest, sourceItem].filter(i => i?.damageEffects.length > 0)[0]?.damageEffects || [];
             let filtered = [];
             for(let effect of damageEffects)
             {

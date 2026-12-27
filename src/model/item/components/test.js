@@ -56,7 +56,10 @@ static LOCALIZATION_PREFIXES = ["WH.Components.Test"];
             throw Error("Test not defined with a skill or a characteristic");
         }
 
-        return await test.roll();
+        if (test)
+        {   
+            return await test.roll();
+        }
 
     }
 

@@ -91,6 +91,12 @@ let fields = foundry.data.fields;
         }
 
       }
+
+      return this._roll(actor, {context, options});
+    }
+
+    async _roll(actor, {context={}, options={}}={})
+    {
       if (this.test?.hasSelf)
       {
         return this.test.setup(actor, this.parent, {context, options});

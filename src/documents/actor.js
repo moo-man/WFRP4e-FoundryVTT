@@ -231,7 +231,7 @@ export default class ActorWFRP4e extends WarhammerActor
       else if (testData.skill)
       {
         context.item = trait;
-        return this._setupTest(EditionManager.getDialog("skill"), EditionManager.getTestClass("skill"), testData.skill, context, options, false)
+        return this.setupSkill(testData.skill, context, options);
       }
       else if (testData.characteristic)
       {
@@ -268,6 +268,10 @@ export default class ActorWFRP4e extends WarhammerActor
         return this.setupCast(item, context, options);
       case "prayer":
         return this.setupPrayer(item, context, options);
+      case "psychology":
+        context.item = item;
+        context.psychology = true;
+        return this.setupSkill(game.i18n.localize("Cool"), context, options);
     }
   }
 

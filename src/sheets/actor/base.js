@@ -734,47 +734,51 @@ export default class BaseWFRP4eActorSheet extends WarhammerActorSheetV2
     {
       let test;
       let document = await this._getDocumentAsync(ev);
-      let options = {fields : {}};
+      let context = {fields : {}};
       if (target)
       {
-        options.fields.modifier = Number(target.dataset.modifier) || 0;
+        context.fields.modifier = Number(target.dataset.modifier) || 0;
 
         // Don't want to set this to null because when these fields are merged in the dialog it will overwrite the initial field with nothing
         if (target.dataset.range)
         {
-          options.fields.range = target.dataset.range;
+          context.fields.range = target.dataset.range;
         }
       }
       switch (target.dataset.type)
       {
         case "characteristic": 
-          test = await this.document.setupCharacteristic(ev.target.dataset.characteristic, options)
+          test = await this.document.setupCharacteristic(ev.target.dataset.characteristic, context)
           break;
         case "skill":
-          test = await this.document.setupSkill(document.name, options)
+          test = await this.document.setupSkill(document.name, context)
           break;
         case "extendedTest":
-          test = await this.document.setupExtendedTest(document, options);
+          test = await this.document.setupExtendedTest(document, context);
           break;
         case "trait":
-          test = await this.document.setupTrait(document, options);
+          test = await this.document.setupTrait(document, context);
           break;
         case "weapon":
-          test = await this.document.setupWeapon(document, options);
+          test = await this.document.setupWeapon(document, context);
           break;
         case "spell":
-          test = await this.castOrChannelPrompt(document, options);
+          test = await this.castOrChannelPrompt(document, context);
           break;
         case "prayer":
-          test = await this.actor.setupPrayer(document, options);
+          test = await this.actor.setupPrayer(document, context);
+          break;
+
+        case "psychology":
+          test = await this.actor.setupItem(document.id, context);
           break;
 
         case "cast":
-            test = await this.actor.setupCast(document, options);
+            test = await this.actor.setupCast(document, context);
           break;
 
         case "channelling":
-          test = await this.actor.setupChannelling(target.closest("[data-wind]").dataset.wind, options);
+          test = await this.actor.setupChannelling(target.closest("[data-wind]").dataset.wind, context);
         break;
       }
 

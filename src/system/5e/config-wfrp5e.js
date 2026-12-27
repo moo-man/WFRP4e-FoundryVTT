@@ -326,7 +326,7 @@ WFRP5E.PrepareSystemItems = function() {
                                     options : {
                                         targeter: true,
                                         hideScript : "",
-                                        activateScript : `return [args.actor.name, args.actor.prototypeToken.namae].includes(this.item.flags.wfrp4e?.fearName);`
+                                        activateScript : `return [args.actor.name, args.actor.prototypeToken.name].includes(this.item.flags.wfrp4e?.fearName);`
                                     }
                                 },
                                 {
@@ -827,7 +827,7 @@ WFRP5E.PrepareSystemItems = function() {
                     label : "Ignore AP",
                     trigger : "preTakeDamage",
                     script : `
-                        if (args.armour[this.item.id] && !args.armour[this.item.id].ignored)
+                        if (args.armour[this.item.id] && !args.armour[this.item.id].ignored && args.sourceTest)
                         {
                             args.armour[this.item.id].ignored = args.sourceTest.result.hitloc.roll % 2 == 0; // Ignore if even hit location
                             args.armour[this.item.id].tooltip = this.effect.name;
@@ -847,7 +847,7 @@ WFRP5E.PrepareSystemItems = function() {
                     label : "Ignore AP",
                     trigger : "preTakeDamage",
                     script : `
-                        if (args.armour[this.item.id] && args.weaponProperties.qualities?.impale && args.sourceTest.result.critical && !args.armour[this.item.id].ignored)
+                        if (args.armour[this.item.id] && args.weaponProperties.qualities?.impale && args.sourceTest?.result.critical && !args.armour[this.item.id].ignored)
                         {
                             args.armour[this.item.id].ignored = true;
                             args.armour[this.item.id].tooltip = this.effect.name;

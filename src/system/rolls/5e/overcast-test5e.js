@@ -11,11 +11,11 @@ export default class OvercastableTest5e extends SkillTest5e {
 
   initializeOvercasts()
   {
-    let damage = parseInt(this.item.system.computeSpellDamage(this.item.system.damage.value, {actor: this.actor, isMagicMissile: this.item.system.magicMissile?.value}) || 0)
+    let damage = parseInt(this.item.system.computeSpellDamage(this.item.system.damage.value, {actor: this.actor, isMagicMissile: this.item.system.magicMissile?.value}) || 0);
     let targets = this.item.system.computeSpellPrayerFormula("target", {actor: this.actor, aoe: this.item.system.target.aoe})?.toString();
-    let duration = this.item.system.computeSpellPrayerFormula("duration", {actor: this.actor})
-    let range = this.item.system.computeSpellPrayerFormula("range", {actor: this.actor})
-    let aoeValue = targets.substring(targets.indexOf("(") + 1, targets.length - 1)
+    let duration = this.item.system.computeSpellPrayerFormula("duration", {actor: this.actor});
+    let range = this.item.system.computeSpellPrayerFormula("range", {actor: this.actor});
+    let aoeValue = game.wfrp4e.utility.extractParenthesesText(targets);
 
     this.result.overcasts = {
       total: 0,
@@ -28,10 +28,10 @@ export default class OvercastableTest5e extends SkillTest5e {
         },
         targets: {
           label: this.item.system.target.aoe ? game.i18n.localize("AoE") : game.i18n.localize("Target"),
-          allowed: (this.item.system.target.aoe || !isNaN(targets)) && !this.item.system.target.maximum,
-          initial: this.item.system.target.aoe ? (parseInt(aoeValue) || aoeValue) : parseInt(this.item.system.target.value) || this.item.system.target.value,
+          allowed: (this.item.system.target.aoe && !isNaN(parseInt(aoeValue)) || !isNaN(parseInt(targets))) && !this.item.system.target.maximum,
+          initial: this.item.system.target.aoe ? (parseInt(aoeValue) || aoeValue) : parseInt(targets) || targets,
           aoe: this.item.system.target.aoe,
-          unit: aoeValue.split(" ")[1]
+          unit: aoeValue?.split(" ")[1] || "Special"
         },
         duration: {
           label: game.i18n.localize("Duration"),
