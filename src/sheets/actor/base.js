@@ -386,6 +386,32 @@ export default class BaseWFRP4eActorSheet extends WarhammerActorSheetV2
         }
       },
       {
+        name: "Create Extended Test",
+        icon: '<i class="fa-solid fa-bars-progress"></i>',
+        condition: li => {
+          let uuid = li.dataset.uuid || getParent(li, "[data-uuid]").dataset.uuid;
+          if (uuid && !uuid.includes("Compendium"))
+          {
+            let doc = fromUuidSync(uuid);
+            return doc?.documentName == "Item" && doc.type == "skill";
+          }
+          else return false;
+        },
+        callback: async li => 
+        {
+          let uuid = li.dataset.uuid || getParent(li, "[data-uuid]").dataset.uuid;
+          const document = await fromUuid(uuid);
+          let name = `${document.name} Extended Test`
+          let target = await ValueDialog.create({text: "Enter Target SL", title: name})
+          if (target)
+          {
+            await Item.implementation.create({type: "extendedTest", name, system: {"SL.target": target, "test.value": document.name}}, {parent: this.actor});
+            this.showExtendedTests = true;
+            this.render(true);
+          }
+        }
+      },
+      {
         name: "Split",
         icon: '<i class="fa-solid fa-split"></i>',
         condition: li => {
