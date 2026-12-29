@@ -20,7 +20,8 @@ export class SkillModel extends BaseItemModel {
         schema.advances = new fields.SchemaField({
             value: new fields.NumberField({initial: 0}),
             costModifier: new fields.NumberField({initial: 0}),
-            force: new fields.BooleanField(),
+            costOverride: new fields.NumberField({nullable: true}),
+            force: new fields.BooleanField()
         });
         schema.modifier = new fields.SchemaField({
             value: new fields.NumberField({initial: 0}),
@@ -73,8 +74,8 @@ export class SkillModel extends BaseItemModel {
 
     get cost() {
         return game.wfrp5e.careerAdvancement 
-        ? Advancement.calculateAdvRangeCost(this.advances.value, this.advances.value + 5, "skill", this.advances.costModifier) 
-        : Advancement.calculateAdvCost(this.advances.value, "skill", this.advances.costModifier)
+        ? Advancement.calculateAdvRangeCost(this.advances.value, this.advances.value + 5, "skill", {modifier: this.advances.costModifier, override: this.advances.costOverride}) 
+        : Advancement.calculateAdvCost(this.advances.value, "skill", {modifier: this.advances.costModifier, override: this.advances.costOverride})
     }
 
     get modified() {

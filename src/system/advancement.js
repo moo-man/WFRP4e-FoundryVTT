@@ -35,9 +35,14 @@ export default class Advancement
    * @param {String} type              "characteristic" or "skill"
    * @param {Number} modifier          Cost modifier per advancement
    */
-  static calculateAdvCost(currentAdvances, type, modifier = 0) {
+  static calculateAdvCost(currentAdvances, type, {modifier = 0, override=0}) {
     let index = Math.floor(currentAdvances / 5);
     index = index < 0 ? 0 : index; // min 0
+
+    if (override)
+    {
+      return override;
+    }
 
     if (index >= game.wfrp4e.config.xpCost[type].length)
       return game.wfrp4e.config.xpCost[type][game.wfrp4e.config.xpCost[type].length - 1] + modifier;
@@ -52,7 +57,7 @@ export default class Advancement
    * @param {String} type         "characteristic" or "skill"
    * @param {Number} modifier     Cost modifier of the skill
    */
-  static calculateAdvRangeCost(start, end, type, modifier = 0) {
+  static calculateAdvRangeCost(start, end, type, {modifier = 0, override=0}) {
     let cost = 0
 
     let multiplier = 1
@@ -66,7 +71,7 @@ export default class Advancement
     }
 
     while (start < end) {
-      cost += this.calculateAdvCost(start, type, modifier)
+      cost += this.calculateAdvCost(start, type, {modifier, override})
       start++;
     }
     return cost * multiplier

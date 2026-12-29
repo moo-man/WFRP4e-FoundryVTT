@@ -328,7 +328,7 @@ export class CharacterCareerModel extends foundry.abstract.DataModel {
         
         if (direction == 1) {
         // Calculate the advancement cost based on the current number of advances, subtract that amount, advance by 1
-        let cost = Advancement.calculateAdvRangeCost(skill.system.advances.value, skill.system.advances.value + amount, "skill", skill.system.advances.costModifier)
+        let cost = Advancement.calculateAdvRangeCost(skill.system.advances.value, skill.system.advances.value + amount, "skill", {modifier: skill.system.advances.costModifier, override: skill.system.advances.costOverride});
         try 
         {
             Advancement.checkValidAdvancement(system.details.experience.total, system.details.experience.spent + cost, game.i18n.localize("ACTOR.ErrorImprove"), skill.name);
@@ -361,7 +361,7 @@ export class CharacterCareerModel extends foundry.abstract.DataModel {
 
             let target = Math.max(0, skill.system.advances.value - amount);
 
-            let cost = -1 * Advancement.calculateAdvRangeCost(skill.system.advances.value, target, "skill", skill.system.advances.costModifier)
+            let cost = -1 * Advancement.calculateAdvRangeCost(skill.system.advances.value, target, "skill", {modifier: skill.system.advances.costModifier, override: skill.system.advances.costOverride});
             system.details.experience.spent = Number(system.details.experience.spent) - cost;
             update.items.push({_id : skill.id, "system.advances.value" : target})
 
