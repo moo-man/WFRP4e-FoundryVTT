@@ -1192,6 +1192,7 @@ WFRP5E.PrepareSystemItems = function() {
                             .replace("@SL", entangledSL)
                             .replace("@REMOVED", removed)
                         )
+                        this.actor.removeCondition("entangled", removed);
                         `
                     },
                     {

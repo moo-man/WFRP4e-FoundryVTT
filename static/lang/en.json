@@ -2433,6 +2433,9 @@
                         "label" : "Prompt Location",
                         "hint" : "Prompt for a location when added to an Actor."
                     },
+                    "amputation" : {
+                        "label" : "Amputation"
+                    },
                     "location.value" : {
                         "label" : "Location"
                     }
@@ -2447,6 +2450,9 @@
                         "permanent" : {
                             "label" : "Permanent"
                         }
+                    },
+                    "amputation" : {
+                        "label" : "Amputation"
                     },
                     "prompt" : {
                         "label" : "Prompt Location",

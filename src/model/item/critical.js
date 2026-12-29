@@ -11,7 +11,7 @@ export class CriticalModel extends LocationalItemModel {
         schema.wounds = new fields.SchemaField({
             value: new fields.StringField(),
         });
-
+        schema.amputation = new fields.StringField({initial: ""}),
         schema.modifier = new fields.SchemaField({
             value: new fields.StringField(),
         });
@@ -72,12 +72,39 @@ export class CriticalModel extends LocationalItemModel {
                 }
                 if (!isNaN(newWounds))
                 {
-                    actor.update({ "system.status.wounds.value": newWounds });
+                    await actor.update({ "system.status.wounds.value": newWounds });
                 }
+
+                await this.amputationTest();
             }
             catch (e) {
                 console.error(`_onCreate from ${this.parent?.actor?.name} threw error: ${e}.\n Arguments:`, this);
             }
+        }
+    }
+
+    async amputationTest(actor)
+    {
+        actor = actor || this.parent.actor;
+        if (!this.amputation || !actor)
+        {
+            return;
+        }
+
+        let test = await actor.setupSkill("Endurance", {fields: {difficulty: this.amputation}, skipTargets: true, appendTitle: ` - Amputation`});
+        await test.roll();
+        if (test.failed)
+        {
+            await actor.addCondition("prone");
+            if (test.result.SL <= -4)
+            {
+                await actor.addCondition("unconscious");
+            }
+            else if (test.result.SL <= -1)
+            {
+                await actor.addCondition("stunned");
+            }
+
         }
     }
 

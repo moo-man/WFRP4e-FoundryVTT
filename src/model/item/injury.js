@@ -14,6 +14,7 @@ export class InjuryModel extends LocationalItemModel
     schema.penalty = new fields.SchemaField({
       value: new fields.StringField(),
     })
+    schema.amputation = new fields.StringField({initial: ""}),
     schema.duration = new fields.SchemaField({
       value: new fields.StringField(),
       active: new fields.BooleanField(),
