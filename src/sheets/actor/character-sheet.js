@@ -214,16 +214,31 @@ export default class ActorSheetWFRP4eCharacter extends StandardWFRP4eActorSheet
     }
 
     static async _onRest(ev) {
-      let skill = this.actor.itemTags.skill.find(s => s.name == game.i18n.localize("NAME.Endurance"));
-      let options = {rest: true, tb: this.actor.characteristics.t.bonus, skipTargets: true}
-      let test;
-      if (skill)
+
+      let context = {skipTargets: true, fields: {difficulty: "average"}, appendTitle: ` - ${game.i18n.localize("RestRecover")}`};
+      if (game.wfrp5e.tests)
       {
-        test = await this.actor.setupSkill(skill, options);
+        context.heal = {
+          SL: true,
+          modifier: this.actor.system.characteristics.t.bonus
+        }
+        context.flags = {rest: true};
       }
       else 
       {
-        test = await this.actor.setupCharacteristic("t", options);
+        context.rest = true;
+        context.tb = this.actor.characteristics.t.bonus; 
+      }
+
+      let skill = this.actor.itemTags.skill.find(s => s.name == game.i18n.localize("NAME.Endurance"));
+      let test;
+      if (skill)
+      {
+        test = await this.actor.setupSkill(skill, context);
+      }
+      else 
+      {
+        test = await this.actor.setupCharacteristic("t", context);
       }
       test.roll();
     }

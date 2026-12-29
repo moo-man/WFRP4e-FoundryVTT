@@ -83,6 +83,14 @@
 <b><a class = "money-drag" data-amt = "{{test.result.earned}}">{{test.result.incomeResult}}</a></b>
 {{/if}}
 
+{{#if test.result.woundsHealed}}
+    {{#if test.context.healingApplied}}
+    <p>{{localize "CHAT.HealingApplied" actor=test.context.healingApplied.name}}</p>
+    {{else}}
+    <a class="chat-button" data-action="applyHealing" data-amount="{{test.result.woundsHealed}}">{{localize "CHAT.ApplyHealing"}}</a>
+    {{/if}}
+{{/if}}
+
 {{#each test.result.other}}
 <p>
     {{#if this.label}}

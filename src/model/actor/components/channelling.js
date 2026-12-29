@@ -70,6 +70,10 @@ export class ChannellingModel extends foundry.abstract.DataModel
         if (this.wind && this.value > 0)
         {
             let effectData = foundry.utils.deepClone(game.wfrp4e.config.systemEffects.channelling);
+            if (!effectData)
+            {
+                return;
+            }
             effectData.name += ` (${game.wfrp4e.config.magicWind[this.wind]})`;
             effectData.img = game.wfrp4e.config.windIcons[this.wind];
             effectData.flags = {wfrp4e: {wind: this.wind}};

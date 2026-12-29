@@ -17,6 +17,7 @@ export class WFRP5eTestMessageModel extends WFRPEffectMessageMixin(WarhammerTest
           overcastReset : this.onOvercastReset,
           dispel: this.onDispel,
           executeAction: this.onExecuteAction,
+          applyHealing: this.onApplyHealing,
           chooseCriticalCast: this.onChooseCriticalCast,
           applyCriticalDeflection : this.onApplyCriticalDeflection,
           expandItem: this._onExpandItem,
@@ -133,6 +134,48 @@ export class WFRP5eTestMessageModel extends WFRPEffectMessageMixin(WarhammerTest
     catch(e)
     {
       ui.notifications.error(e.message);
+    }
+  }
+
+  static async onApplyHealing(ev, target) 
+  {
+    let test = this.test;
+
+    if (test.context.healingApplied)
+    {
+      ui.notifications.warn(game.i18n.format("ErrorHealingAlreadyApplied", {actor: test.context.healingApplied.name}));
+      return;
+    }
+
+    let actor = Array.from(game.user.targets)[0]?.actor || test.actor;
+
+    if (test.context.flags.rest)
+    {
+      actor = test.actor;
+    }
+
+    let amount = parseInt(target.dataset.amount);
+
+    if (!actor || !amount)
+    {
+      return;
+    }
+
+    if (!actor.isOwner)
+    {
+      ui.notifications.error(game.i18n.format("ErrorHealingPermission", {actor: actor.name}));
+      return;
+    }
+
+    // Mark before awaiting so a quick second click can't heal twice
+    test.context.healingApplied = {name: actor.name, uuid: actor.uuid, amount};
+
+    await actor.modifyWounds(amount);
+    ChatMessage.implementation.create({content: `<p>${game.i18n.format("RestRecoverHealed", {actor: actor.name, amount: amount} )}</p>`, flavor: test.context.flags.rest ? game.i18n.localize("RestRecover") : game.i18n.localize("Healing")});
+
+    if (game.user.isGM || game.users.activeGM)
+    {
+      await test.renderRollCard();
     }
   }
 

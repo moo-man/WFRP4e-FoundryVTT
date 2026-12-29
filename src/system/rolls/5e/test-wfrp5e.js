@@ -41,6 +41,7 @@ export default class TestWFRP5e extends WarhammerTestBase {
         speaker: data.speaker,
         title : data.context?.title,
         extended: data.context?.extended,
+        heal: data.context?.heal,
         income: data.context?.income,
         targets: data.targets,
         unopposed : data.unopposed,
@@ -448,9 +449,16 @@ export default class TestWFRP5e extends WarhammerTestBase {
     //   }
     // }
 
-    // if (this.options.rest) {
-    //   this.result.woundsHealed = Math.max(Math.trunc(this.result.SL) + this.options.tb, 0);
-    // }
+    if (this.context.heal) 
+    {
+      let healed = 0;
+      if (this.context.heal.SL)
+      {
+        healed += this.result.SL;
+      }
+      healed += this.context.heal.modifier || 0;
+      this.result.woundsHealed = Math.max(healed, 0);
+    }
   }
 
   async postTestGM(message)
