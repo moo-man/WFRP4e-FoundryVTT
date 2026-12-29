@@ -194,7 +194,7 @@ export default class WFRP_Utility {
     }
 
     // Search compendium packs for base name item
-    for (let pack of game.wfrp4e.tags.getPacksWithTag(type)) {
+    for (let pack of game.wfrp4e.tags.getPacksWithTag(type).filter(i => i.documentName == "Item")) {
       const index = pack.indexed ? pack.index : await pack.getIndex();
       let indexResult = index.find(t => t.name === name && (type.length == 0 || type.includes(t.type)));
 
@@ -229,7 +229,7 @@ export default class WFRP_Utility {
     if (!searchResult)
     {
       // Search compendium packs for base name item
-      for (let pack of game.wfrp4e.tags.getPacksWithTag(type)) {
+      for (let pack of game.wfrp4e.tags.getPacksWithTag(type).filter(i => i.documentName == "Item")) {
         const index = pack.indexed ? pack.index : await pack.getIndex();
         let indexResult = index.find(t => this.extractBaseName(t.name) == this.extractBaseName(name) && (type.length == 0 || type.includes(t.type))) // if type is specified, check, otherwise it doesn't matter
         if (indexResult)
