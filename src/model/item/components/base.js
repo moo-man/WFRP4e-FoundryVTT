@@ -68,31 +68,54 @@ let fields = foundry.data.fields;
 
     async use(actor, {context={}, options={}}={})
     {
-      if (this.spend?.momentum && game.wfrp5e.tests)
+      if (await this.handleMomentumSpend(actor))
       {
-        if (await actor.spend("system.status.momentum"))
-        {
-          ui.notifications.notify(`<strong>${this.parent.name}</strong>: Spent Momentum!`)
-        }
-        else 
-        {
-          return ui.notifications.error("No Momentum!");
-        }
+        return this._roll(actor, {context, options});
       }
-      else if (this.spend?.advantage && !game.wfrp5e.tests)
-      {
-        if (await actor.spend("system.status.advantage.value", this.spend.advantage))
-        {
-          ui.notifications.notify(`<strong>${this.parent.name}</strong>: Spent ${this.spend.advantage} Advantage!`)
-        }
-        else 
-        {
-          return ui.notifications.error("Not enough Advantage!");
-        }
+    }
 
-      }
-
-      return this._roll(actor, {context, options});
+    async handleMomentumSpend(actor)
+    {
+        if (this.spend && (this.spend.momentum && game.wfrp5e.tests) || (this.spend?.advantage && !game.wfrp5e.tests))
+        {
+          if (this.spend?.momentum && game.wfrp5e.tests)
+          {
+              if ((this.spend.skip && actor.system.status.momentum) || await actor.spend("system.status.momentum"))
+              {
+                if (this.spend.skip)
+                {
+                  ui.notifications.notify(`<strong>${this.parent.name}</strong>: Skipped Spending Momentum!`)
+                }
+                else 
+                {
+                  ui.notifications.notify(`<strong>${this.parent.name}</strong>: Spent Momentum!`)
+                }
+                return true;
+              }
+              else 
+              {
+                ui.notifications.error("No Momentum!");
+                return false;
+              }
+            }
+            else if (this.spend?.advantage && !game.wfrp5e.tests)
+            {
+              if (await actor.spend("system.status.advantage.value", this.spend.advantage))
+              {
+                ui.notifications.notify(`<strong>${this.parent.name}</strong>: Spent ${this.spend.advantage} Advantage!`)
+                return true;
+              }
+              else 
+              {
+                ui.notifications.error("Not enough Advantage!");
+                return false;
+              }
+            }
+        }
+        else
+        {
+          return true;
+        }
     }
 
     async _roll(actor, {context={}, options={}}={})

@@ -99,6 +99,7 @@ export class CharacterModel extends StandardActorModel {
           this.computeCareer()
         }
 
+        this.runScripts("computeCareer", { actor: this.parent })
         this.details.experience.current = this.details.experience.total - this.details.experience.spent;
     }
 

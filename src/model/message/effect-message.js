@@ -1,7 +1,7 @@
-const WFRPEffectMessageMixin = (cls) => class extends cls 
+const WFRPEffectMessageMixin = (cls) => class extends cls
 {
-    static get actions() 
-    { 
+    static get actions()
+    {
         return foundry.utils.mergeObject(super.actions, {
             moveVortex : this.onMoveVortex,
         });
@@ -16,7 +16,7 @@ const WFRPEffectMessageMixin = (cls) => class extends cls
   static async onPlaceAreaEffect(event, target) {
     if (!this.canEdit)
       return ui.notifications.error("CHAT.EditError", {localize: true})
-    
+
     let effect = await this._getEffect(target.dataset);
     let test = this.test;
     let item = this.item;
@@ -40,11 +40,12 @@ const WFRPEffectMessageMixin = (cls) => class extends cls
     }
 
     let effectData = effect.convertToApplied(test);
-    if (!(await effect.runPreApplyScript({effectData})))
+    if (!(await effect.runPreApplyScript({effectData, test})))
     {
         return;
     }
-    let template = await AreaTemplate.fromEffect({effectData}, this.parent.id, radius, foundry.utils.diffObject(effectData, effect.convertToApplied(test)));
+
+    let template = await AreaTemplate.fromEffect({effectData}, this.parent.id, radius);
     await template.drawPreview(event);
   }
 

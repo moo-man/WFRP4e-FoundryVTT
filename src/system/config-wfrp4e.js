@@ -2770,6 +2770,7 @@ WFRP4E.scriptTriggers = {
     "prePrepareItems" : "Pre-Prepare Actor Items",
     "prepareData" : "Prepare Data",
     "prepareOwned" : "Prepare Owned Data (For Items)",
+    "computeCareer" : "Compute Career",
     "computeCharacteristics" : "Compute Characteristics",
     "computeEncumbrance" : "Compute Encumbrance",
     "preWoundCalc" : "Pre-Wound Calculation",
