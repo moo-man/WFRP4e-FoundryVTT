@@ -1,6 +1,6 @@
 <div>
   {{#if cargo}}
-    <p>{{localize cargo.name}} - {{cargo.system.encumbrance.value}} Enc. - {{cargo.system.price.gc}}
+    <p>{{localize cargo.name}} - {{cargo.system.encumbrance.value}} {{localize "SHEET.EncAbbrev"}} - {{cargo.system.price.gc}}
       {{localize "MARKET.Abbrev.GC"}}</p>
   {{/if}}
   <div class="form-group">
@@ -54,7 +54,7 @@
     <div class="form-group">
       <label>{{localize "TRADE.Season"}}</label>
       <select type="text" id="season" name="season">
-        {{selectOptions seasons selected=season}}
+        {{selectOptions seasons selected=season localize=true}}
       </select>
     </div>
   {{/if}}

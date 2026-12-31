@@ -25,7 +25,7 @@ export class CargoModel extends PhysicalItemModel
         schema.quality = new fields.SchemaField({
             value: new fields.StringField({initial : "average"})
         });
-        schema.tradeType = new fields.StringField({initial : "river", choices : {river : "River", maritime : "Maritime"}})
+        schema.tradeType = new fields.StringField({initial : "river", choices : {river : game.i18n.localize("TRADE.River"), maritime : game.i18n.localize("TRADE.Maritime")}})
         return schema;
     }
 
@@ -63,10 +63,10 @@ export class CargoModel extends PhysicalItemModel
           data.properties.push(`<b>${game.i18n.localize("ITEM.Origin")}</b>: ${this.origin.value}`)
     
         if (game.wfrp4e.trade.cargoTypes)
-          data.properties.push(`<b>${game.i18n.localize("ITEM.CargoType")}</b>: ${game.wfrp4e.trade.cargoTypes[this.cargoType.value]}`)
+          data.properties.push(`<b>${game.i18n.localize("ITEM.CargoType")}</b>: ${game.i18n.localize(game.wfrp4e.trade.cargoTypes[this.cargoType.value])}`)
     
         if (game.wfrp4e.config.trade.qualities && (this.cargoType.value == "wine" || this.cargoType.value == "brandy"))
-          data.properties.push(`<b>${game.i18n.localize("ITEM.CargoQuality")}</b>: ${game.wfrp4e.config.trade.qualities[this.quality.value]}`)
+          data.properties.push(`<b>${game.i18n.localize("ITEM.CargoQuality")}</b>: ${game.i18n.localize(game.wfrp4e.config.trade.qualities[this.quality.value])}`)
     
         return data;
       }
@@ -78,10 +78,10 @@ export class CargoModel extends PhysicalItemModel
           properties.push(`<b>${game.i18n.localize("ITEM.Origin")}</b>: ${this.origin.value}`)
     
         if (game.wfrp4e.trade.cargoTypes)
-          properties.push(`<b>${game.i18n.localize("ITEM.CargoType")}</b>: ${game.wfrp4e.trade.cargoTypes[this.cargoType.value]}`)
+          properties.push(`<b>${game.i18n.localize("ITEM.CargoType")}</b>: ${game.i18n.localize(game.wfrp4e.trade.cargoTypes[this.cargoType.value])}`)
     
         if (game.wfrp4e.config.trade.qualities && (this.cargoType.value == "wine" || this.cargoType.value == "brandy"))
-          properties.push(`<b>${game.i18n.localize("ITEM.CargoQuality")}</b>: ${game.wfrp4e.config.trade.qualities[this.quality.value]}`)
+          properties.push(`<b>${game.i18n.localize("ITEM.CargoQuality")}</b>: ${game.i18n.localize(game.wfrp4e.config.trade.qualities[this.quality.value])}`)
         return properties;
       }
     

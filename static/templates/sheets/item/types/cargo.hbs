@@ -1,7 +1,7 @@
 <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="{{tab.id}}">
-    {{formGroup fields.tradeType value=source.system.tradeType}}
-    {{formGroup fields.cargoType.fields.value value=source.system.cargoType.value choices=cargoTypes}}
+    {{formGroup fields.tradeType value=source.system.tradeType localize=true}}
+    {{formGroup fields.cargoType.fields.value value=source.system.cargoType.value choices=cargoTypes localize=true}}
     {{formGroup fields.unitPrice.fields.value value=source.system.unitPrice.value}}
     {{formGroup fields.origin.fields.value value=source.system.origin.value}}
-    {{formGroup fields.quality.fields.value value=source.system.quality.value}}
+    {{formGroup fields.quality.fields.value value=source.system.quality.value localize=true}}
 </section>

@@ -4,7 +4,7 @@ export default class TradeDialog extends HandlebarsApplicationMixin(ApplicationV
     tag: "form",
     classes : ["warhammer"],
     window: {
-      title: "Trade",
+      title: "TRADE.Trade",
       contentClasses: ["standard-form"]
     },
     form: {
@@ -103,7 +103,7 @@ export default class TradeDialog extends HandlebarsApplicationMixin(ApplicationV
           let index = ev.target.selectedIndex - 1;
           this.wealth.value = this.gazetteer[index].w
           this.size.value = this.gazetteer[index].size
-          this.produces.value = this.gazetteer[index].produces.map(i => this.formatCargoType(i) || i).join(", ")
+          this.produces.value = this.gazetteer[index].produces.map(i => game.i18n.localize(this.formatCargoType(i)) || i).join(", ")
           if (this.surplus)
           {
             this.surplus.value = this.formatSurplusDemand(this.gazetteer[index].surplus)
@@ -153,7 +153,7 @@ export default class TradeDialog extends HandlebarsApplicationMixin(ApplicationV
       {
         let parenthesesValue = string.split("(")[1].split(")")[0];
         let name = string.split("(")[0].trim(0);
-        return `${game.wfrp4e.trade.tradeData[this.tradeType].cargoTypes[name]} (${parenthesesValue})`;
+        return `${game.i18n.localize(game.wfrp4e.trade.tradeData[this.tradeType].cargoTypes[name])} (${game.i18n.localize(parenthesesValue)})`;
       }
       else 
       {
